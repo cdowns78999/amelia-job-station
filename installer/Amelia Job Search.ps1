@@ -2,7 +2,7 @@
 # Every run: loading screen -> install if missing -> check GitHub for a newer widget -> open the widget window.
 # Touches only %LOCALAPPDATA%\AmeliaJobStation and one Desktop shortcut. No admin, no services, no hidden tasks.
 param([switch]$NoWindow, [switch]$Handoff)
-$LauncherVersion = "1.1.1"
+$LauncherVersion = "1.1.2"
 $ErrorActionPreference = "Stop"
 $Repo = "https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main"
 $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch"
@@ -164,7 +164,7 @@ Start-Process explorer.exe -ArgumentList "`"$resume`""
   Step "OPENING THE STATION" 100
   $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
   $ver = if (Test-Path $VerFile) { (Get-Content $VerFile -Raw | ConvertFrom-Json).widget } else { "0.0.0" }
-  $url = "file:///" + ($Widget -replace "\\", "/") + "?v=" + $ver + "&l=" + $LauncherVersion
+  $url = "file:///" + ($Widget -replace "\\", "/") + "?v=" + $ver + "&l=" + $LauncherVersion + $(if ($resume) { "&r=" + [uri]::EscapeDataString($resume) } else { "" })
   if ($chrome) { Start-Process $chrome -ArgumentList @("--app=$url", "--user-data-dir=$Profile2", "--window-size=820,900", "--allow-file-access-from-files") }
   else { Start-Process $url }
   Start-Sleep -Milliseconds 600

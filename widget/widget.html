@@ -323,6 +323,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
 /* ===== redesign 2026-11-28 ===== */
 [hidden]{display:none!important}
+.rpath{font-family:var(--mono);font-size:.74rem;margin-top:6px;word-break:break-all;opacity:.75}
 /* NEW ACCOUNT takeover: the pill grows, the other pill folds away, the email field fades in */
 #pNew{display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;text-align:center;user-select:none;
   transition:opacity .9s var(--glide),transform .9s var(--glide),border-color .3s,background .3s,min-width .75s var(--glide),padding .75s var(--glide),box-shadow .3s}
@@ -889,7 +890,7 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.17</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.18</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1027,6 +1028,7 @@ var KIT=[
   ["upload","Upload your resume to it","Drag First-Last-Resume.pdf from your Resume folder into that Drive folder."],
   ["share","Share the folder by link","Right-click the folder, Share, General access: Anyone with the link, Viewer."],
   ["final","Hand in your links","Paste the folder link and the resume link below."]];
+var RES="";try{var _rm=/[?&]r=([^&]+)/.exec(location.search);if(_rm)RES=decodeURIComponent(_rm[1]);}catch(e){}
 function rdoneUrl(){var k=S.kit||{};return (k.links&&(k.links.resume||k.links.folder))||"";}
 function rdoneChip(){var k=S.kit;if(!(k&&k.complete))return"";return '<button class="rdchip" data-open="'+esc(rdoneUrl())+'" title="Open your resume on Google Drive">&#10003; Resume done</button>';}
 function drvShort(u){return String(u||"").replace(/^https?:\/\//,"");}
@@ -1046,7 +1048,7 @@ function paintResume(el){
     var intake='<div class="job" style="margin-top:10px"><p class="mute" style="margin-top:0">Paste your shared Google Drive folder link and the link to your resume PDF inside it.</p>'+
       '<input class="kitin" data-link="folder" placeholder="Google Drive folder link" value="'+esc(k.links.folder||"")+'"><input class="kitin" data-link="resume" placeholder="Resume PDF link" value="'+esc(k.links.resume||"")+'">'+
       '<div class="row"><button class="go" id="kitfinish">Check and finish</button></div></div>';
-    var folderLink='<div class="row" style="margin-top:10px"><a class="flink" href="ameliajobs://resume">Open my Resume folder</a></div>';
+    var folderLink='<div class="row" style="margin-top:10px"><a class="flink" href="ameliajobs://resume">Open my Resume folder</a>'+(RES?'<button class="tiny" data-rcopy>Copy path</button>':'')+'</div>'+(RES?'<div class="mute rpath" title="'+esc(RES)+'">'+esc(RES)+'</div>':'');
     var extra=function(id){return id==="pdf"?'<div class="row" style="margin-top:10px"><a class="runbtn" href="ameliajobs://copy">Run copy</a><a class="flink" href="ameliajobs://resume">Open my Resume folder</a></div>':id==="drive"?driveIn(k):id==="upload"?driveOut(k)+folderLink:id==="folder"?folderLink:id==="p1"?'<div class="row" style="margin-top:10px"><button class="go tiny" id="copyprompt">Copy the prompt</button><button class="lit tiny" id="opengem">Open Gemini</button></div>':id==="final"?intake:"";};
     h='<div class="pane cut kit'+(all?" all":"")+'"><div class="kith"><span class="plate" style="margin:0">Resume kit &middot; '+n+" of "+KIT.length+'</span><button class="tiny" id="kitall">'+(all?"Show less":"See all")+'</button></div>'+
       '<div class="kitbar"><div style="width:'+Math.round(n/KIT.length*100)+'%"></div></div>'+
@@ -1073,7 +1075,13 @@ function paintResume(el){
   wireOpen(el);
 }
 function toast(t,ms){var d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;d.classList.add("on");clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove("on");},ms||3200);}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="ameliajobs://"]');if(!a)return;var c=/copy/.test(a.getAttribute("href"));toast(c?"Looking in Downloads for your newest resume PDF. If Windows asks, choose Open.":"Opening your Resume folder. If Windows asks, choose Open.");});
+var rWatch=0,rBlur=false;addEventListener("blur",function(){rBlur=true;});
+function copyRes(){var t=RES;if(!t)return;try{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();});}catch(e){}}
+document.addEventListener("click",function(e){var cp=e.target.closest&&e.target.closest("[data-rcopy]");if(cp){copyRes();toast("Path copied. Paste it into File Explorer.");return;}
+  var a=e.target.closest&&e.target.closest('a[href^="ameliajobs://"]');if(!a)return;var c=/copy/.test(a.getAttribute("href"));
+  toast(c?"Looking in Downloads for your newest resume PDF. If Chrome asks to open Amelia Job Search, press Open and tick Always allow.":"Opening your Resume folder. If Chrome asks to open Amelia Job Search, press Open and tick Always allow.");
+  if(!c&&RES){copyRes();rBlur=false;clearTimeout(rWatch);rWatch=setTimeout(function(){if(!rBlur)toast("Did not open? Your Resume folder is "+RES+" (path copied). Paste it into File Explorer. If it keeps happening, run the newest setup once.",9000);},7000);}
+});
 function wireOpen(el){el.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var u=b.getAttribute("data-open");if(/^https?:\/\//.test(u))window.open(u,"_blank","noopener");};});}
 
 /* ===== slider 2: one workstation. Left: create + block stack. Right: search directory ===== */
@@ -1500,7 +1508,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.17";
+var WIDGET_VERSION="0.4.18";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
