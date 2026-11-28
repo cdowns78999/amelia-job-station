@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -321,6 +321,35 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #ghand{position:fixed;left:0;top:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--cyan);background:rgba(56,232,255,.25);z-index:70;pointer-events:none;opacity:0;transition:left .7s var(--glide),top .7s var(--glide),opacity .3s,transform .15s}
 #ghand.on{opacity:1}#ghand.tap{transform:scale(.6)}
 
+/* ===== saver redesign 2026-11-28 ===== */
+.waitz{margin-top:18px;padding:14px;border-radius:20px;background:linear-gradient(180deg,rgba(40,110,255,.22),rgba(20,60,170,.14));border:1px solid rgba(90,150,255,.45);min-height:92px}
+.waitz .colh{margin-bottom:8px}
+.waitz .plate{color:#bcd6ff}
+.waitz .empty{color:#9db8e8;font-size:.85rem;padding:10px 4px}
+.sten .cloud{font-size:30px;line-height:1;color:#dcebff;text-shadow:0 0 14px rgba(120,180,255,.8);animation:cfloat 3.4s ease-in-out infinite}
+.sten.cloudy{background:rgba(255,255,255,.07);border:1px solid rgba(160,200,255,.55);border-style:solid;animation:cfloat 3.4s ease-in-out infinite}
+@keyframes cfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sten.react{animation:creact 1.1s var(--glide) both}
+@keyframes creact{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(120,200,255,.0)}35%{transform:scale(1.04);box-shadow:0 0 0 8px rgba(120,200,255,.35)}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(120,200,255,0)}}
+.sten.slidedown{animation:slidedn .9s var(--glide) both}
+@keyframes slidedn{from{opacity:0;transform:translateY(-70px)}to{opacity:1;transform:none}}
+.savebar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;border-radius:14px;background:rgba(5,9,14,.92);border:1px solid rgba(56,232,255,.5);backdrop-filter:blur(6px)}
+.savebar[hidden]{display:none}
+.savebar .plate{margin:0 auto 0 0}
+.jt{position:relative}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.35);color:#05090e;font-weight:900;font-size:16px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;letter-spacing:0}
+.chk.on{background:var(--cyan);border-color:var(--cyan)}
+.jt.sel{border-color:var(--cyan);background:rgba(56,232,255,.09)}
+.chk:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.savedtag{font-weight:700;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);border:1px solid rgba(62,207,106,.6);border-radius:999px;padding:4px 9px}
+.savedlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.srow{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--hair2);cursor:pointer}
+.srow b{color:#fff}
+.srow .pills{justify-content:flex-end}
+.pill.notviewed{color:var(--dim)}
+.pill.waiting{color:#ffd24a;border-color:rgba(255,210,74,.55)}
+@media (max-width:520px){.srow{grid-template-columns:1fr}.srow .pills{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){.sten.cloudy,.sten .cloud,.sten.react,.sten.slidedown{animation:none}}
 /* ===== redesign 2026-11-28 ===== */
 [hidden]{display:none!important}
 /* ===== build-all 2026-11-28 ===== */
@@ -996,7 +1025,7 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.20</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.21</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1030,7 +1059,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 S.kit=S.kit||{done:{},links:{}};
 S.pre=S.pre||{li:false,ind:false,liUrl:"",indUrl:""};
 S.tracker=S.tracker||[];S.tf=S.tf||"all";S.collected=S.collected||0;
-S.favs=S.favs||[];
+S.favs=S.favs||[];S.meta=S.meta||{};S.sf=S.sf||"all";
 if(S.view==="station")S.view="search";
 if(["resume","search","favs"].indexOf(S.view)<0)S.view="search";
 if(!S.searches){
@@ -1073,7 +1102,7 @@ function addJobs(list,s){var n=0;list.forEach(function(j){if(j.url&&S.jobs.some(
   s.jobIds=s.jobIds||[];s.jobIds.push(id);n++;});return n;}
 
 /* ===== slider switching: SpaceX style crossfade with a gliding tab bar ===== */
-var VIEWS=[["resume","Step 1: Resume"],["search","Step 2: Job search"],["favs","Step 3: Favorites"]];
+var VIEWS=[["resume","Step 1: Resume"],["search","Step 2: Job search"],["favs","Step 3: Saved jobs"]];
 var swapping=false;
 function paintTabs(){
   var nav=$("views");
@@ -1108,13 +1137,13 @@ function paintGoal(){
   var n=cur<0?4:cur+1,now=cur<0?"Every goal is done. Keep the cycle going.":GOALS[cur][0];
   var detail="";
   if(cur===0)detail='<div class="mute">Open the Resume slider and work the Resume Kit. This ticks itself when the kit is complete.</div><div class="row"><button class="go tiny" data-goview="resume">Open Resume</button></div>';
-  if(cur===1){var p=S.pre,box=function(k,label,help){return '<li data-pre="'+k+'" class="'+(p[k]?"done":"")+'"><span class="box">'+(p[k]?"✓":"")+"</span><div><b>"+label+'</b><div class="mute">'+help+"</div></div></li>";};
+  if(cur===1){var p=S.pre,box=function(k,label,help){return '<li data-pre="'+k+'" class="'+(p[k]?"done":"")+'"><span class="box">'+(p[k]?"âœ“":"")+"</span><div><b>"+label+'</b><div class="mute">'+help+"</div></div></li>";};
     detail='<ul class="steps">'+box("acc","Create your LinkedIn and Indeed accounts","Free sign up at linkedin.com and indeed.com with the same email.")+box("li","Upload your resume to LinkedIn","Me, View profile, Add profile section, or Resume in Job seeker settings.")+box("ind","Upload your resume to Indeed","Profile, Resume, Upload resume (First-Last-Resume.pdf).")+box("fin","Finish every piece on each site","Headline, photo, experience, skills, location and job preferences.")+"</ul>"+
       '<input class="kitin" id="liurl" placeholder="LinkedIn profile link, like https://www.linkedin.com/in/your-name" value="'+esc(p.liUrl)+'"><input class="kitin" id="indurl" placeholder="Indeed resume or profile link" value="'+esc(p.indUrl)+'"><div class="row"><button class="go tiny" id="presave">Save my links</button></div>';}
   if(cur===2)detail='<div class="mute">Open Job search, press Create job search for Miles, and send your first search.</div><div class="row"><button class="go tiny" data-goview="search">Open Job search</button></div>';
-  if(cur===3)detail='<div class="mute">Reach out to every job you applied to, call back twice a week, and log each reply in Favorites under Applied.</div><div class="row"><button class="go tiny" id="g4">Mark this goal done</button></div>';
-  var rows=GOALS.map(function(x,i){var cls=done[i]?"d":i===cur?"c":"";return '<div class="grow '+cls+'"><span class="gn">'+(done[i]?"✓":i+1)+'</span><div class="gx">'+esc(x[0])+(i===cur?'<div class="gdetail">'+detail+"</div>":"")+"</div></div>";}).join("");
-  g.innerHTML='<div class="gbar"><span class="gnum">GOAL '+n+' OF 4</span><span class="gnow">'+esc(now)+'</span><span class="gdots">'+done.map(function(d,i){return "<i class=\""+(d?"d":i===cur?"c":"")+"\"></i>";}).join("")+'</span><span class="chev">▾</span></div><div class="gbody"><div><div class="ginner">'+rows+"</div></div></div>";
+  if(cur===3)detail='<div class="mute">Reach out to every job you applied to, call back twice a week, and log each reply in Saved jobs.</div><div class="row"><button class="go tiny" id="g4">Mark this goal done</button></div>';
+  var rows=GOALS.map(function(x,i){var cls=done[i]?"d":i===cur?"c":"";return '<div class="grow '+cls+'"><span class="gn">'+(done[i]?"âœ“":i+1)+'</span><div class="gx">'+esc(x[0])+(i===cur?'<div class="gdetail">'+detail+"</div>":"")+"</div></div>";}).join("");
+  g.innerHTML='<div class="gbar"><span class="gnum">GOAL '+n+' OF 4</span><span class="gnow">'+esc(now)+'</span><span class="gdots">'+done.map(function(d,i){return "<i class=\""+(d?"d":i===cur?"c":"")+"\"></i>";}).join("")+'</span><span class="chev">â–¾</span></div><div class="gbody"><div><div class="ginner">'+rows+"</div></div></div>";
   g.querySelector(".gbar").onclick=function(){g.classList.toggle("open");S.goalOpen=g.classList.contains("open");save();};
   g.classList.toggle("open",!!S.goalOpen);
   g.querySelectorAll("[data-goview]").forEach(function(b){b.onclick=function(){setView(b.getAttribute("data-goview"));};});
@@ -1203,7 +1232,7 @@ function drvRefresh(el,k){var v=k.links.folder||"",ok=driveOk(v);
   el.querySelectorAll('.kitin[data-link="folder"]').forEach(function(o){if(o.value!==v&&document.activeElement!==o)o.value=v;});}
 function paintResume(el){
   var k=S.kit,n=KIT.filter(function(x){return k.done[x[0]];}).length,h;
-  if(k.complete)h='<div class="pane cut"><span class="plate">Resume complete</span><h2 style="font-family:var(--hd);font-weight:400;font-size:2rem;margin:0;color:#fff">YOUR RESUME IS SAVED AND SHARED</h2><p class="mute">Job search is ready to use it.</p><button class="rdone" data-open="'+esc(rdoneUrl())+'"><b>RESUME DONE</b><small>Open it on Google Drive</small></button><ul class="steps">'+KIT.map(function(x){return '<li class="done"><span class="box">✓</span><b>'+esc(x[1])+"</b></li>";}).join("")+'</ul><div class="row"><button class="go" data-open="'+esc(k.links.folder)+'">Open my Drive folder</button><button id="kitreset">Start over</button></div><div class="msg" id="msg"></div></div>';
+  if(k.complete)h='<div class="pane cut"><span class="plate">Resume complete</span><h2 style="font-family:var(--hd);font-weight:400;font-size:2rem;margin:0;color:#fff">YOUR RESUME IS SAVED AND SHARED</h2><p class="mute">Job search is ready to use it.</p><button class="rdone" data-open="'+esc(rdoneUrl())+'"><b>RESUME DONE</b><small>Open it on Google Drive</small></button><ul class="steps">'+KIT.map(function(x){return '<li class="done"><span class="box">âœ“</span><b>'+esc(x[1])+"</b></li>";}).join("")+'</ul><div class="row"><button class="go" data-open="'+esc(k.links.folder)+'">Open my Drive folder</button><button id="kitreset">Start over</button></div><div class="msg" id="msg"></div></div>';
   else{
     /* minimal by default (Chad, 2026-11-12): only the step you are on is lit, the rest sit barely visible. See all opens every step. */
     var all=!!S.kitAll,cur=KIT.findIndex(function(x){return x[0]!=="final"&&!k.done[x[0]];});if(cur<0)cur=KIT.length-1;
@@ -1216,7 +1245,7 @@ function paintResume(el){
       '<div class="kitbar"><div style="width:'+Math.round(n/KIT.length*100)+'%"></div></div>'+
       '<div class="row"><button id="example">See an example</button></div>'+
       '<ul class="steps kitsteps">'+KIT.map(function(x,i){var on=k.done[x[0]],st=on?"done":i===cur?"now":"later";
-        return '<li data-kit="'+x[0]+'" class="'+st+'"><span class="box">'+(on?"✓":"")+'</span><div style="min-width:0;flex:1"><b>'+(i+1)+". "+esc(x[1])+'</b><div class="help"><div><div class="mute">'+esc(x[2])+"</div>"+extra(x[0])+"</div></div></div></li>";}).join("")+'<li class="later done8"><span class="box"></span><div style="min-width:0;flex:1"><b>8. Resume done</b><div class="help"><div><div class="mute">Opens your resume on Google Drive once you finish.</div></div></div></div></li>'+"</ul>"+
+        return '<li data-kit="'+x[0]+'" class="'+st+'"><span class="box">'+(on?"âœ“":"")+'</span><div style="min-width:0;flex:1"><b>'+(i+1)+". "+esc(x[1])+'</b><div class="help"><div><div class="mute">'+esc(x[2])+"</div>"+extra(x[0])+"</div></div></div></li>";}).join("")+'<li class="later done8"><span class="box"></span><div style="min-width:0;flex:1"><b>8. Resume done</b><div class="help"><div><div class="mute">Opens your resume on Google Drive once you finish.</div></div></div></div></li>'+"</ul>"+
       '<div class="msg" id="msg"></div></div>';
   }
   el.innerHTML=h;
@@ -1246,7 +1275,7 @@ function wireOpen(el){el.querySelectorAll("[data-open]").forEach(function(b){b.o
 
 /* ===== slider 2: one workstation. Left: create + block stack. Right: search directory ===== */
 function paintSearch(el){
-  el.innerHTML='<div class="ws"><div class="col" id="left"></div><div class="col" id="dirc"><div class="colh"><span class="plate">Search directory</span><span class="mute" id="dircount"></span>'+rdoneChip()+'</div><div id="dir"></div></div></div>';
+  el.innerHTML='<div class="ws"><div class="col"><div id="left"></div><div class="waitz" id="waitz"><div class="colh"><span class="plate">Waiting for Miles</span><span class="mute" id="waitcount"></span></div><div id="wait"></div></div></div><div class="col" id="dirc"><div class="colh"><span class="plate">Complete searches</span><span class="mute" id="dircount"></span>'+rdoneChip()+'</div><div class="savebar" id="savebar" hidden></div><div id="dir"></div></div></div>';
   paintLeft();paintDir();wireOpen(el);
 }
 function busySearch(){return S.searches.some(function(s){return ACTIVE[s.status];});}
@@ -1272,7 +1301,7 @@ function blocksFor(d){
   if(ready(d)&&d.kinds.length)b.push("done");
   return b;
 }
-function opt(key,val,label,on,big){return '<button class="opt'+(on?" on":"")+(big?" big":"")+'" data-o="'+key+'" data-v="'+esc(val)+'"><span class="tick">'+(on?"✓":"")+"</span>"+label+"</button>";}
+function opt(key,val,label,on,big){return '<button class="opt'+(on?" on":"")+(big?" big":"")+'" data-o="'+key+'" data-v="'+esc(val)+'"><span class="tick">'+(on?"âœ“":"")+"</span>"+label+"</button>";}
 function blkSig(id,d){
   if(id==="mode")return id+d.mode.onsite+d.mode.remote;
   if(id==="place")return id+(d.place?d.place.zip+d.place.city:"");
@@ -1365,8 +1394,8 @@ function wirePlace(b){
 }
 /* --- Done: the stack folds into one search tile --- */
 function modeOf(s){return s.mode.onsite&&s.mode.remote?"both":s.mode.remote?"remote":"onsite";}
-function sTitle(s){if(s.label)return s.label;var a=[];if(s.mode&&s.mode.onsite&&s.place)a.push((s.place.city||"")+(s.place.state?", "+s.place.state:"")+" · "+s.miles+" mi");if(s.mode&&s.mode.remote)var nb=(s.boards||[]).length;a.push("Remote · "+nb+(nb===1?" board":" boards"));return a.join(" + ")||"Job search";}
-function sSub(s){if(s.id==="earlier")return "Jobs from before the redesign";var a=[];if(s.mode&&s.mode.onsite)a.push((s.lanes||[]).map(siteLabel).join(" and "));if(s.kinds)a.push(s.kinds.slice(0,3).join(", ")+(s.kinds.length>3?" and "+(s.kinds.length-3)+" more":""));a.push((s.total||6)+" jobs");return a.filter(Boolean).join(" · ");}
+function sTitle(s){if(s.label)return s.label;var a=[];if(s.mode&&s.mode.onsite&&s.place)a.push((s.place.city||"")+(s.place.state?", "+s.place.state:"")+" Â· "+s.miles+" mi");if(s.mode&&s.mode.remote)var nb=(s.boards||[]).length;a.push("Remote Â· "+nb+(nb===1?" board":" boards"));return a.join(" + ")||"Job search";}
+function sSub(s){if(s.id==="earlier")return "Jobs from before the redesign";var a=[];if(s.mode&&s.mode.onsite)a.push((s.lanes||[]).map(siteLabel).join(" and "));if(s.kinds)a.push(s.kinds.slice(0,3).join(", ")+(s.kinds.length>3?" and "+(s.kinds.length-3)+" more":""));a.push((s.total||6)+" jobs");return a.filter(Boolean).join(" Â· ");}
 function makeTile(){
   var d=S.draft;if(!ready(d)||!d.kinds.length)return;
   var s={id:"s"+Date.now().toString(36),made:Date.now(),status:"draft",mode:{onsite:d.mode.onsite,remote:d.mode.remote},place:d.place,miles:d.miles,lanes:d.lanes.slice(),boards:d.boards.slice(),kinds:d.kinds.slice(),total:d.total,jobIds:[]};
@@ -1412,7 +1441,7 @@ function sendSearch(s,fromEl){
     paintDir();
     var to=document.querySelector('[data-s="'+s.id+'"]');
     if(to){var tr=to.getBoundingClientRect(),f=document.createElement("div");f.className="flyer";f.style.left=from.left+"px";f.style.top=from.top+"px";f.style.width=from.width+"px";f.style.height=from.height+"px";document.body.appendChild(f);
-      to.style.opacity="0";fromEl.style.transition="opacity .3s";fromEl.style.opacity="0";f.offsetHeight;f.style.transformOrigin="0 0";
+      to.style.opacity="0";fromEl.style.transition="opacity .45s,transform .45s";fromEl.style.opacity="0";fromEl.style.transform="translateY(26px)";f.offsetHeight;f.style.transformOrigin="0 0";
       f.style.transform="translate("+(tr.left-from.left)+"px,"+(tr.top-from.top)+"px) scale("+(tr.width/from.width)+","+(tr.height/from.height)+")";
       setTimeout(function(){f.style.opacity="0";to.style.opacity="";to.classList.add("arrive");},620);setTimeout(function(){f.remove();},1300);}
     setTimeout(paintLeft,380);
@@ -1422,36 +1451,46 @@ function sendSearch(s,fromEl){
 
 /* ===== right half: search directory. Updated in place, never redrawn, so nothing jumps ===== */
 var STATE_LABEL={waiting:"Waiting for Miles",queued:"Approved, in line",running:"Running now",failed:"Did not finish",cancelled:"Cancelled"};
-function stenClass(s){var a=ACTIVE[s.status];return "sten"+(a?" ghost":"")+(s.status==="running"||s.status==="queued"?" run":"")+(s.status==="done"&&!s.landing?" done":"")+(s.landing?" landing":"")+(s.status==="failed"?" failed":"");}
+function stenClass(s){var a=ACTIVE[s.status];return "sten"+(a?" ghost cloudy":"")+(s.status==="running"||s.status==="queued"?" run":"")+(s.status==="done"&&!s.landing?" done":"")+(s.landing?" landing":"")+(s.status==="failed"?" failed":"");}
 function stenHead(s){
   var n=(s.jobIds||[]).length,active=ACTIVE[s.status];
-  var state=s.landing?'<div class="state" data-land>Results arriving</div>':s.status==="done"?'<div class="state ok">'+n+(n===1?" job back":" jobs back")+"</div>":'<div class="state">'+(STATE_LABEL[s.status]||s.status)+(s.sentAt&&active?" · sent "+new Date(s.sentAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"")+"</div>";
+  var state=s.landing?'<div class="state" data-land>Results arriving</div>':s.status==="done"?'<div class="state ok">'+n+(n===1?" job back":" jobs back")+"</div>":'<div class="state">'+(STATE_LABEL[s.status]||s.status)+(s.sentAt&&active?" Â· sent "+new Date(s.sentAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"")+"</div>";
   var extra=s.status==="waiting"||s.status==="queued"?'<button class="tiny" data-cancel="'+s.id+'">Cancel</button>':s.status==="failed"||s.status==="cancelled"?'<button class="tiny go" data-retry="'+s.id+'">Try again</button><button class="tiny" data-drop="'+s.id+'">Remove</button>':"";
-  return '<div class="si"><div class="stt">'+esc(sTitle(s))+'</div><div class="ss">'+esc(sSub(s))+"</div>"+state+(s.err&&!active?'<div class="mute" style="font-size:.8rem">'+esc(s.err)+"</div>":"")+'</div><div class="ctl">'+extra+
-    '<button class="arw" data-up="'+s.id+'" aria-label="Previous job">▲</button><button class="arw" data-dn="'+s.id+'" aria-label="Next job">▼</button><button class="blue" data-tog="'+s.id+'"'+(s.status==="done"&&n&&!s.landing?"":" disabled")+' aria-label="Open or close"><span>▾</span></button></div>';
+  return (active?'<span class="cloud" aria-hidden="true">&#9729;</span>':"")+'<div class="si"><div class="stt">'+esc(sTitle(s))+'</div><div class="ss">'+esc(sSub(s))+"</div>"+state+(s.err&&!active?'<div class="mute" style="font-size:.8rem">'+esc(s.err)+"</div>":"")+'</div><div class="ctl">'+extra+
+    '<button class="arw" data-up="'+s.id+'" aria-label="Previous job">â–²</button><button class="arw" data-dn="'+s.id+'" aria-label="Next job">â–¼</button><button class="blue" data-tog="'+s.id+'"'+(s.status==="done"&&n&&!s.landing?"":" disabled")+' aria-label="Open or close"><span>â–¾</span></button></div>';
 }
 function stenSig(s){return [s.status,(s.jobIds||[]).length,s.err||"",!!s.landing,sTitle(s)].join("|");}
 function paintDir(){
-  var D=$("dir");if(!D)return;
-  var list=S.searches.filter(function(s){return s.status!=="draft";});
-  $("dircount").textContent=list.length?list.length+(list.length===1?" search":" searches"):"";
-  var empty=D.querySelector(".empty.dirempty");
-  if(!list.length){if(!empty)D.innerHTML='<div class="empty dirempty">Searches you send to Miles show up here, one tile each.</div>';return;}
-  if(empty)empty.remove();
-  var ids={};list.forEach(function(s){ids[s.id]=1;});
-  D.querySelectorAll(".sten").forEach(function(el){if(!ids[el.getAttribute("data-s")]&&!el.classList.contains("leave")){el.classList.add("leave");setTimeout(function(){el.remove();},320);}});
-  var prev=null;
-  list.forEach(function(s){
-    var el=D.querySelector('.sten[data-s="'+s.id+'"]:not(.leave)');
-    if(!el){el=document.createElement("div");el.setAttribute("data-s",s.id);el.innerHTML='<div class="sh"></div><div class="sb"><div><div class="jlist" data-l="'+s.id+'"></div></div></div>';el.classList.add("arrive");}
-    var sig=stenSig(s);
-    if(el.getAttribute("data-sig")!==sig){var open=el.classList.contains("open");el.setAttribute("data-sig",sig);el.querySelector(".sh").innerHTML=stenHead(s);
-      el.className=stenClass(s)+(open?" open":"")+(el.classList.contains("arrive")?" arrive":"");wireSten(el,s);
-      if(s.fresh){s.fresh=false;el.classList.add("fill");setTimeout(function(){el.classList.remove("fill");},1300);}}
-    var anchor=prev?prev.nextSibling:D.firstChild;if(el!==anchor)D.insertBefore(el,anchor);prev=el;
-    if(s.open&&s.status==="done"&&!el.classList.contains("open"))openSten(el,s,true);
-  });
-  save();paintArrows();
+  var D=$("dir"),W=$("wait");if(!D||!W)return;
+  var all=S.searches.filter(function(s){return s.status!=="draft";});
+  var act=all.filter(function(s){return ACTIVE[s.status];}),fin=all.filter(function(s){return !ACTIVE[s.status];});
+  $("dircount").textContent=fin.length?fin.length+(fin.length===1?" search":" searches"):"";
+  $("waitcount").textContent=act.length?act.length+" out":"";
+  var ids={};all.forEach(function(s){ids[s.id]=1;});
+  document.querySelectorAll("#dir .sten,#wait .sten").forEach(function(el){if(!ids[el.getAttribute("data-s")]&&!el.classList.contains("leave")){el.classList.add("leave");setTimeout(function(){el.remove();},320);}});
+  function lane(C,list,emptyText,cls){
+    var empty=C.querySelector(".empty.dirempty");
+    if(!list.length){if(!empty&&!C.querySelector(".sten:not(.leave)"))C.insertAdjacentHTML("afterbegin",'<div class="empty dirempty">'+emptyText+"</div>");return;}
+    if(empty)empty.remove();
+    var prev=null;
+    list.forEach(function(s){
+      var el=document.querySelector('.sten[data-s="'+s.id+'"]:not(.leave)'),moved=false;
+      if(!el){el=document.createElement("div");el.setAttribute("data-s",s.id);el.innerHTML='<div class="sh"></div><div class="sb"><div><div class="jlist" data-l="'+s.id+'"></div></div></div>';el.classList.add("arrive");}
+      else if(el.parentNode!==C){moved=true;}
+      var sig=stenSig(s);
+      if(el.getAttribute("data-sig")!==sig){var open=el.classList.contains("open");el.setAttribute("data-sig",sig);el.querySelector(".sh").innerHTML=stenHead(s);
+        el.className=stenClass(s)+(open?" open":"")+(el.classList.contains("arrive")?" arrive":"");wireSten(el,s);
+        if(s.fresh){s.fresh=false;el.classList.add("fill");setTimeout(function(){el.classList.remove("fill");},1300);}}
+      var anchor=prev?prev.nextSibling:C.firstChild;if(el.parentNode!==C||el!==anchor)C.insertBefore(el,anchor);prev=el;
+      if(moved){el.classList.remove("slidedown");el.offsetWidth;el.classList.add("slidedown");setTimeout(function(){el.classList.remove("slidedown");},1000);}
+      if(s.prevStatus&&s.prevStatus!==s.status&&ACTIVE[s.status]&&s.status!=="waiting"){el.classList.remove("react");el.offsetWidth;el.classList.add("react");setTimeout(function(){el.classList.remove("react");},1200);}
+      s.prevStatus=s.status;
+      if(s.open&&s.status==="done"&&!el.classList.contains("open"))openSten(el,s,true);
+    });
+  }
+  lane(W,act,"Nothing waiting. A search you send floats here until Miles approves it.");
+  lane(D,fin,"Finished searches show up here, one tile each. Tick the jobs you like and press Save.");
+  paintBar();save();paintArrows();
 }
 function fillJobs(el,s){var l=el.querySelector(".jlist");l.innerHTML=(s.jobIds||[]).map(find).filter(Boolean).map(function(j,i){return jobTile(j,i);}).join("")||'<div class="empty">No jobs in this search.</div>';
   markCur(l,Math.min(s.cursor||0,Math.max(0,l.querySelectorAll(".jt").length-1)));wireJobs(l);}
@@ -1475,27 +1514,52 @@ function wireSten(el,s){
   var r=el.querySelector("[data-retry]");if(r)r.onclick=function(){s.status="draft";S.pending=s.id;s.err="";save();paintDir();paintLeft();};
   var d=el.querySelector("[data-drop]");if(d)d.onclick=function(){S.searches=S.searches.filter(function(x){return x!==s;});save();paintDir();};
 }
-function jobTile(j,i){var s=siteOf(j),fav=S.favs.indexOf(j.id)>-1;
-  return '<div class="jt" data-job="'+j.id+'" style="animation-delay:'+(i*0.14)+'s"><b>'+esc(j.title)+'</b><button class="star'+(fav?" on":"")+'" data-star="'+j.id+'" aria-label="Save to favorites">'+(fav?"★":"☆")+'</button><div class="jm">'+(s!=="other"?'<span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+"</span> ":"")+esc(j.employer)+(j.city?" · "+esc(j.city):"")+(j.miles?" · "+esc(j.miles)+" mi":"")+(j.pay?" · "+esc(j.pay):"")+"</div></div>";}
+function jobTile(j,i){var s=siteOf(j),fav=S.favs.indexOf(j.id)>-1,on=!!SEL[j.id];
+  var ctl=fav?'<span class="savedtag">Saved</span>':'<button class="chk'+(on?" on":"")+'" role="checkbox" aria-checked="'+on+'" data-chk="'+j.id+'" aria-label="Select this job to save">'+(on?"&#10003;":"")+"</button>";
+  return '<div class="jt'+(on?" sel":"")+'" data-job="'+j.id+'" style="animation-delay:'+(i*0.14)+'s"><b>'+esc(j.title)+'</b>'+ctl+'<div class="jm">'+(s!=="other"?'<span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+"</span> ":"")+esc(j.employer)+(j.city?" Â· "+esc(j.city):"")+(j.miles?" Â· "+esc(j.miles)+" mi":"")+(j.pay?" Â· "+esc(j.pay):"")+"</div></div>";}
 function markCur(l,c){Array.prototype.forEach.call(l.querySelectorAll(".jt"),function(t,i){t.classList.toggle("cur",i===c);});}
 function paintArrows(){document.querySelectorAll(".sten.open").forEach(function(st){var l=st.querySelector(".jlist");if(!l)return;var n=l.querySelectorAll(".jt").length,s=sFind(st.getAttribute("data-s")),c=s?s.cursor||0:0;st.querySelector("[data-up]").disabled=c<=0;st.querySelector("[data-dn]").disabled=c>=n-1;});}
+var SEL={},LASTSAVE=[],undoT=0;
+function paintBar(){var b=$("savebar");if(!b)return;var n=Object.keys(SEL).length;
+  if(!n&&!LASTSAVE.length){b.hidden=true;b.innerHTML="";return;}
+  b.hidden=false;
+  b.innerHTML=n?'<span class="plate">'+n+' picked</span><button class="lit tiny" data-dosave>Save '+n+'</button><button class="tiny" data-selall>Select all</button><button class="tiny" data-selnone>Clear</button>'
+    :'<span class="plate">Saved '+LASTSAVE.length+'</span><button class="tiny" data-undo>Undo</button><button class="tiny" data-selall>Select all</button>';
+  b.querySelector("[data-dosave]")&&(b.querySelector("[data-dosave]").onclick=saveSelected);
+  b.querySelector("[data-selnone]")&&(b.querySelector("[data-selnone]").onclick=function(){SEL={};syncChecks();paintBar();});
+  b.querySelector("[data-selall]")&&(b.querySelector("[data-selall]").onclick=function(){
+    document.querySelectorAll("#dir .sten.open .jt[data-job]").forEach(function(t){var id=t.getAttribute("data-job");if(S.favs.indexOf(id)<0)SEL[id]=1;});
+    LASTSAVE=[];syncChecks();paintBar();beep(700);});
+  b.querySelector("[data-undo]")&&(b.querySelector("[data-undo]").onclick=function(){LASTSAVE.forEach(function(id){var i=S.favs.indexOf(id);if(i>-1)S.favs.splice(i,1);delete S.meta[id];});LASTSAVE=[];clearTimeout(undoT);save();syncChecks();paintBar();paintGoal();toast("Undone. Those jobs are not saved.");});
+}
+function syncChecks(){document.querySelectorAll("#dir .jt[data-job]").forEach(function(t){var id=t.getAttribute("data-job"),saved=S.favs.indexOf(id)>-1,on=!!SEL[id];
+  t.classList.toggle("sel",on);var c=t.querySelector("[data-chk]"),tag=t.querySelector(".savedtag");
+  if(saved){if(c){c.outerHTML='<span class="savedtag">Saved</span>';}}
+  else{if(tag){tag.outerHTML='<button class="chk" role="checkbox" aria-checked="false" data-chk="'+id+'" aria-label="Select this job to save"></button>';wireJobs(t.parentNode);}
+    c=t.querySelector("[data-chk]");if(c){c.classList.toggle("on",on);c.setAttribute("aria-checked",on);c.innerHTML=on?"&#10003;":"";}}});}
+function saveSelected(){var ids=Object.keys(SEL).filter(function(id){return S.favs.indexOf(id)<0;});if(!ids.length)return;
+  ids.forEach(function(id){S.favs.unshift(id);S.meta[id]={v:0,r:"waiting",at:stamp()};});
+  LASTSAVE=ids;SEL={};save();beep(1200);syncChecks();paintBar();paintGoal();
+  toast("Saved "+ids.length+(ids.length===1?" job":" jobs")+". Find them in Step 3.");
+  clearTimeout(undoT);undoT=setTimeout(function(){LASTSAVE=[];paintBar();},9000);}
 function wireJobs(root){
+  root.querySelectorAll("[data-chk]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var id=b.getAttribute("data-chk");if(SEL[id])delete SEL[id];else SEL[id]=1;LASTSAVE=[];beep(SEL[id]?900:500);syncChecks();paintBar();};});
   root.querySelectorAll("[data-star]").forEach(function(b){b.onclick=function(e){e.stopPropagation();toggleFav(b.getAttribute("data-star"));};});
   root.querySelectorAll(".jt[data-job]").forEach(function(t){t.onclick=function(){openJob(t.getAttribute("data-job"),t);};});
 }
-function toggleFav(id){var i=S.favs.indexOf(id),on=i<0;if(on)S.favs.unshift(id);else S.favs.splice(i,1);beep(on?1100:440);save();
-  document.querySelectorAll('[data-star="'+id+'"]').forEach(function(b){b.classList.toggle("on",on);b.textContent=on?"★":"☆";b.classList.remove("pop");b.offsetWidth;b.classList.add("pop");});
+function toggleFav(id){var i=S.favs.indexOf(id),on=i<0;if(on){S.favs.unshift(id);S.meta[id]=S.meta[id]||{v:0,r:"waiting",at:stamp()};}else S.favs.splice(i,1);beep(on?1100:440);save();syncChecks();
+  document.querySelectorAll('[data-star="'+id+'"]').forEach(function(b){b.classList.toggle("on",on);b.textContent=on?"â˜…":"â˜†";b.classList.remove("pop");b.offsetWidth;b.classList.add("pop");});
   if(!on&&S.view==="favs"){var t=document.querySelector('.favgrid .jt[data-job="'+id+'"]');if(t){t.classList.add("gone");setTimeout(function(){var el=$("stage").firstChild;if(el&&S.view==="favs")paintFavs(el);},300);}}}
 
 /* ===== job overlay: the tile grows into the card, the yellow X spins it home ===== */
 var OV={};
 function jobCard(j){var s=siteOf(j),fav=S.favs.indexOf(j.id)>-1,st=STATIONS.filter(function(x){return x.id===s;})[0];
   var fact=function(k,v){return v?"<div><small>"+k+"</small><b>"+esc(v)+"</b></div>":"";};
-  return '<button class="x" id="ovx" aria-label="Close">✕</button>'+(s!=="other"?'<span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+"</span>":"")+'<h2>'+esc(j.title)+'</h2><div class="emp">'+esc(j.employer)+"</div>"+
+  return '<button class="x" id="ovx" aria-label="Close">âœ•</button>'+(s!=="other"?'<span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+"</span>":"")+'<h2>'+esc(j.title)+'</h2><div class="emp">'+esc(j.employer)+"</div>"+
     '<div class="facts">'+fact("Where",j.city)+fact("Distance",j.miles?j.miles+" miles":"")+fact("Pay",j.pay)+fact("Clearance",j.clearance)+fact("Category",j.category)+"</div>"+
     (j.why?'<div class="plate">Why it fits</div><div class="why">'+esc(j.why)+"</div>":"")+
-    (st?'<div class="plate">Apply walkthrough &middot; '+st.name+'</div><ul class="steps">'+st.steps.map(function(x,i){var on=j.done&&j.done[i];return '<li data-step="'+i+'" class="'+(on?"done":"")+'"><span class="box">'+(on?"✓":"")+"</span><b>"+esc(x[0])+"</b></li>";}).join("")+"</ul>":"")+
-    '<div class="row">'+(j.url?'<button class="lit" data-open="'+esc(j.url)+'">Open listing</button>':"")+'<button class="go" id="ovfav">'+(fav?"★ Saved":"☆ Save to favorites")+'</button><button id="ovapplied"'+(j.applied?" disabled":"")+'>'+(j.applied?"In applied":"I applied")+"</button></div>";}
+    (st?'<div class="plate">Apply walkthrough &middot; '+st.name+'</div><ul class="steps">'+st.steps.map(function(x,i){var on=j.done&&j.done[i];return '<li data-step="'+i+'" class="'+(on?"done":"")+'"><span class="box">'+(on?"âœ“":"")+"</span><b>"+esc(x[0])+"</b></li>";}).join("")+"</ul>":"")+
+    '<div class="row">'+(j.url?'<button class="lit" data-open="'+esc(j.url)+'">Open listing</button>':"")+'<button class="go" id="ovfav">'+(fav?"â˜… Saved":"â˜† Save job")+'</button><button id="ovapplied"'+(j.applied?" disabled":"")+'>'+(j.applied?"In applied":"I applied")+"</button></div>";}
 function openJob(id,tile){
   var j=find(id);if(!j)return;var ov=$("ov"),card=ov.querySelector(".card");
   card.innerHTML=jobCard(j);ov.classList.add("show");
@@ -1508,27 +1572,48 @@ function openJob(id,tile){
 function wireCard(j){
   var card=$("ov").querySelector(".card");wireOpen(card);
   $("ovx").onclick=closeJob;$("ov").querySelector(".dim").onclick=closeJob;
-  $("ovfav").onclick=function(){toggleFav(j.id);var fav=S.favs.indexOf(j.id)>-1;$("ovfav").textContent=fav?"★ Saved":"☆ Save to favorites";};
+  $("ovfav").onclick=function(){toggleFav(j.id);var fav=S.favs.indexOf(j.id)>-1;$("ovfav").textContent=fav?"â˜… Saved":"â˜† Save job";};
   $("ovapplied").onclick=function(){j.applied=true;S.tracker.unshift({id:j.id,title:j.title,employer:j.employer,city:j.city,pay:j.pay,url:j.url,site:siteOf(j),parkedAt:stamp(),status:"noreply",called:"not called",callDate:""});S.collected++;beep(1200);save();$("ovapplied").disabled=true;$("ovapplied").textContent="In applied";};
-  card.querySelectorAll("[data-step]").forEach(function(li){li.onclick=function(){var i=+li.getAttribute("data-step");j.done=j.done||[];j.done[i]=!j.done[i];li.classList.toggle("done",!!j.done[i]);li.querySelector(".box").textContent=j.done[i]?"✓":"";beep(j.done[i]?880:440);save();};});
+  card.querySelectorAll("[data-step]").forEach(function(li){li.onclick=function(){var i=+li.getAttribute("data-step");j.done=j.done||[];j.done[i]=!j.done[i];li.classList.toggle("done",!!j.done[i]);li.querySelector(".box").textContent=j.done[i]?"âœ“":"";beep(j.done[i]?880:440);save();};});
 }
 function closeJob(){
   var ov=$("ov"),card=ov.querySelector(".card");if(!OV.id)return;
   var t=OV.tile&&document.body.contains(OV.tile)?OV.tile:document.querySelector('.jt[data-job="'+OV.id+'"]'),r=t?t.getBoundingClientRect():OV.from;
   card.style.transition="transform .6s cubic-bezier(.7,0,.2,1),opacity .6s ease";
   card.style.transform="translate("+(r.left-OV.L+r.width/2-OV.w*.05)+"px,"+(r.top-OV.T+r.height/2-OV.h*.05)+"px) scale(.1) rotate(180deg)";card.style.opacity="0";ov.classList.remove("vis");beep(440);
-  var tt=t;setTimeout(function(){ov.classList.remove("show");card.style.transform="";card.style.transition="";if(tt){tt.style.visibility="";tt.animate&&tt.animate([{opacity:0,transform:"scale(.96)"},{opacity:1,transform:"none"}],{duration:300,easing:"ease-out"});}OV={};},600);
+  var tt=t;setTimeout(function(){ov.classList.remove("show");card.style.transform="";card.style.transition="";if(tt){tt.style.visibility="";tt.animate&&tt.animate([{opacity:0,transform:"scale(.96)"},{opacity:1,transform:"none"}],{duration:300,easing:"ease-out"});}OV={};var sv=$("saver"),stg=$("stage");if(sv&&stg&&stg.firstChild&&S.view==="favs"){sv.innerHTML=saverHtml();wireSaver(stg.firstChild);wireOpen(sv);}},600);
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("ov").classList.contains("show"))closeJob();});
 
 /* ===== slider 3: Favorites, plus the Applied tracker ===== */
 var STATUS=[["noreply","No reply"],["replied","Reply"],["viewed","Viewed"]];
+var REPLY=[["waiting","Waiting"],["replied","Replied"],["noreply","No reply"]];
+function M(id){return S.meta[id]||(S.meta[id]={v:0,r:"waiting",at:""});}
+function saverHtml(){
+  var favs=S.favs.map(find).filter(Boolean),q=(S.sq||"").toLowerCase();
+  var cnt={all:favs.length,fresh:favs.filter(function(j){return !M(j.id).v;}).length,viewed:favs.filter(function(j){return M(j.id).v;}).length,replied:favs.filter(function(j){return M(j.id).r==="replied";}).length,noreply:favs.filter(function(j){return M(j.id).r==="noreply";}).length};
+  var chip=function(k,l){return '<button class="tiny '+(S.sf===k?"lit":"")+'" data-sf="'+k+'">'+l+" "+cnt[k]+"</button>";};
+  var list=favs.filter(function(j){var m=M(j.id);var ok=S.sf==="all"||(S.sf==="fresh"&&!m.v)||(S.sf==="viewed"&&m.v)||(S.sf==="replied"&&m.r==="replied")||(S.sf==="noreply"&&m.r==="noreply");return ok&&(!q||(j.title+" "+j.employer).toLowerCase().indexOf(q)>-1);});
+  return '<div class="colh"><span class="plate">Saved jobs</span><span class="mute">'+favs.length+' saved</span></div><div class="mute">Jobs you picked in Step 2. Mark each one as you hear back.</div><div class="tchips">'+chip("all","All")+chip("fresh","Not viewed")+chip("viewed","Viewed")+chip("replied","Replied")+chip("noreply","No reply")+'</div>'+
+    (favs.length>3?'<input class="kitin" id="sq" placeholder="Search title or employer" value="'+esc(S.sq||"")+'">':"")+
+    (list.length?'<div class="savedlist">'+list.map(function(j){var s=siteOf(j),m=M(j.id),rp=REPLY.filter(function(x){return x[0]===m.r;})[0]||REPLY[0],se=sFind(j.searchId);
+      return '<div class="srow" data-job="'+j.id+'"><div class="sinfo"><span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+'</span> <b>'+esc(j.title)+'</b><div class="mute">'+esc(j.employer)+(j.city?" Â· "+esc(j.city):"")+(se?" Â· "+esc(sTitle(se)):"")+(m.at?" Â· saved "+esc(m.at):"")+'</div></div>'+
+        '<div class="pills"><span class="pill '+(m.v?"viewed":"notviewed")+'" data-sv="'+j.id+'" role="button" tabindex="0">'+(m.v?"Viewed":"Not viewed")+'</span><span class="pill '+m.r+'" data-sr="'+j.id+'" role="button" tabindex="0">'+rp[1]+'</span>'+(j.url?'<button class="tiny" data-open="'+esc(j.url)+'">Open</button>':"")+'<button class="tiny hot" data-unsave="'+j.id+'" aria-label="Remove from saved jobs">&#10005;</button></div></div>';}).join("")+"</div>"
+    :'<div class="pane"><div class="empty">'+(favs.length?"Nothing matches this filter.":"No saved jobs yet. In Step 2, tick the jobs you like and press Save.")+"</div></div>");
+}
 function paintFavs(el){
-  var favs=S.favs.map(find).filter(Boolean);
-  el.innerHTML='<div class="colh"><span class="plate">Favorites</span><span class="mute">'+favs.length+" saved</span></div>"+
-    (favs.length?'<div class="favgrid">'+favs.map(function(j,i){var s=sFind(j.searchId);return jobTile(j,i).replace('<div class="jm">','<div class="jm"><span class="mute" style="font-size:.75rem;letter-spacing:.14em;text-transform:uppercase">'+esc(s?sTitle(s):"")+"</span><br>");}).join("")+"</div>":'<div class="pane"><div class="empty">Tap the star on any job to save it here.</div></div>')+
-    '<div class="pane" style="margin-top:22px" id="tracker">'+trackerHtml()+"</div>";
-  wireJobs(el);wireTracker(el);wireOpen(el);
+  el.innerHTML='<div id="saver">'+saverHtml()+'</div><div class="pane" style="margin-top:22px" id="tracker">'+trackerHtml()+"</div>";
+  wireSaver(el);wireTracker(el);wireOpen(el);
+}
+function wireSaver(el){
+  var redo=function(){var t=$("saver");if(!t)return;t.innerHTML=saverHtml();wireSaver(el);wireOpen(t);save();};
+  el.querySelectorAll("[data-sf]").forEach(function(b){b.onclick=function(){S.sf=b.getAttribute("data-sf");beep(600);redo();};});
+  var sq=$("sq");if(sq)sq.oninput=function(){S.sq=sq.value;var p=sq.selectionStart;redo();var n=$("sq");n.focus();n.setSelectionRange(p,p);};
+  var act=function(node,fn){node.onclick=function(e){e.stopPropagation();fn();};node.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();fn();}};};
+  el.querySelectorAll("[data-sv]").forEach(function(b){act(b,function(){var m=M(b.getAttribute("data-sv"));m.v=m.v?0:1;beep(700);redo();});});
+  el.querySelectorAll("[data-sr]").forEach(function(b){act(b,function(){var m=M(b.getAttribute("data-sr"));var i=REPLY.findIndex(function(x){return x[0]===m.r;});m.r=REPLY[(i+1)%REPLY.length][0];if(m.r!=="waiting")m.v=1;beep(800);redo();});});
+  el.querySelectorAll("[data-unsave]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var id=b.getAttribute("data-unsave"),i=S.favs.indexOf(id);if(i>-1)S.favs.splice(i,1);delete S.meta[id];beep(300);save();redo();paintGoal();};});
+  el.querySelectorAll(".srow[data-job]").forEach(function(t){t.onclick=function(){var id=t.getAttribute("data-job");M(id).v=1;save();openJob(id,t);};});
 }
 function trackerHtml(){
   var T=S.tracker,q=(S.tq||"").toLowerCase();
@@ -1537,8 +1622,8 @@ function trackerHtml(){
   var chip=function(k,l){return '<button class="tiny '+(S.tf===k?"lit":"")+'" data-tf="'+k+'">'+l+" "+counts[k]+"</button>";};
   return '<span class="plate">Applied &middot; '+T.length+'</span><div class="mute">Every job you applied to. Track replies and call backs here.</div><div class="tchips">'+chip("all","All")+chip("indeed","Indeed")+chip("linkedin","LinkedIn")+chip("tocall","To call")+'</div><input class="kitin" id="tq" placeholder="Search title or employer" value="'+esc(S.tq||"")+'"><div id="tlist">'+
     (list.length?list.map(function(j){var s=siteOf(j),st=STATUS.filter(function(x){return x[0]===j.status;})[0]||STATUS[0];
-      return '<div class="trk"><div><span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+'</span> <b style="color:#fff">'+esc(j.title)+'</b><div class="mute">'+esc(j.employer)+(j.city?" · "+esc(j.city):"")+" · applied "+esc(j.parkedAt||"--")+"</div></div>"+
-        '<div class="pills"><span class="pill '+st[0]+'" data-cyc="'+j.id+'">'+st[1]+'</span><span class="pill '+(j.called==="called"?"called":"notcalled")+'" data-call="'+j.id+'">'+(j.called==="called"?"Called":"Not called")+'</span><input type="date" data-cdate="'+j.id+'" value="'+esc(j.callDate||"")+'">'+(j.url?'<button class="tiny" data-open="'+esc(j.url)+'">Open</button>':"")+'<button class="tiny hot" data-trm="'+j.id+'">✕</button></div></div>';}).join("")
+      return '<div class="trk"><div><span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+'</span> <b style="color:#fff">'+esc(j.title)+'</b><div class="mute">'+esc(j.employer)+(j.city?" Â· "+esc(j.city):"")+" Â· applied "+esc(j.parkedAt||"--")+"</div></div>"+
+        '<div class="pills"><span class="pill '+st[0]+'" data-cyc="'+j.id+'">'+st[1]+'</span><span class="pill '+(j.called==="called"?"called":"notcalled")+'" data-call="'+j.id+'">'+(j.called==="called"?"Called":"Not called")+'</span><input type="date" data-cdate="'+j.id+'" value="'+esc(j.callDate||"")+'">'+(j.url?'<button class="tiny" data-open="'+esc(j.url)+'">Open</button>':"")+'<button class="tiny hot" data-trm="'+j.id+'">âœ•</button></div></div>';}).join("")
       :'<div class="mute" style="padding:12px 0">'+(T.length?"Nothing matches this filter.":"Open a job and press I applied to add it here.")+"</div>")+"</div>";
 }
 function wireTracker(el){
@@ -1558,7 +1643,7 @@ function pollSearches(){S.searches.filter(function(s){return ACTIVE[s.status]&&s
     var was=s.status;s.status=m.status;s.err=m.error||"";
     if(m.status==="done"&&j.txt){addJobs(parseTxt(j.txt),s);save();if(S.view==="search"&&$("dir")){landSten(s);return;}s.fresh=true;beep(1200);paintGoal();}
     if(was!==s.status){save();if(S.view==="search"){paintDir();paintLeft();}}}).catch(function(){});});}
-setInterval(function(){if(!S.paired){if(S.code&&S.code.indexOf("AJS-")===0)pairCheck();}else pollSearches();},8000);
+(function pollTick(){try{if(!S.paired){if(S.code&&S.code.indexOf("AJS-")===0)pairCheck();}else pollSearches();}catch(e){}setTimeout(pollTick,busySearch()?3000:8000);})();
 
 /* ===== first open checks (same checks, new look) ===== */
 var LIVE={};
@@ -1567,7 +1652,7 @@ function paintChecks(){
   var box=$("checks"),L=window.AJS_CHECKS;
   var rows=(L&&L.checks?L.checks:[]).map(function(c){return ckRow(c.name,c.ok,c.note);}).join("")||ckRow("Installer checks",null,"open the widget from the desktop shortcut to run them");
   rows+=ckRow("App relay from this widget",LIVE.relay,LIVE.relayNote)+ckRow("Widget paired to your account",LIVE.paired,LIVE.pairNote)+ckRow("Search computer awake",LIVE.pc,LIVE.pcNote);
-  box.innerHTML='<div class="pane card"><button class="x" id="ckx">✕</button><span class="plate">Connection checks</span>'+(L?'<div class="mute">Installer checked at '+esc(L.at)+", widget "+esc(L.version)+"</div>":"")+rows+'<div class="row"><button class="go" id="ckagain">Check again</button><button id="ckdone">Looks good, close</button></div></div>';
+  box.innerHTML='<div class="pane card"><button class="x" id="ckx">âœ•</button><span class="plate">Connection checks</span>'+(L?'<div class="mute">Installer checked at '+esc(L.at)+", widget "+esc(L.version)+"</div>":"")+rows+'<div class="row"><button class="go" id="ckagain">Check again</button><button id="ckdone">Looks good, close</button></div></div>';
   box.hidden=false;
   var close=function(){box.hidden=true;S.checksSeen=1;save();};
   $("ckx").onclick=close;$("ckdone").onclick=close;$("ckagain").onclick=function(){runLive();};
@@ -1601,7 +1686,7 @@ function setupDone(){var box=$("setup");if(box.hidden)return;$("sMsg").textConte
 $("sCopy").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;
   (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();})
   .then(function(){$("sMsg").textContent="Code copied. Now open the pairing page.";beep(900);});};
-$("sCopyBox").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;var b=$("sCopyBox");var done=function(){b.textContent="Copied ✓";b.classList.add("ok");beep(900);setTimeout(function(){b.textContent="Copy";b.classList.remove("ok");},1500);};(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(done).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();done();});};
+$("sCopyBox").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;var b=$("sCopyBox");var done=function(){b.textContent="Copied âœ“";b.classList.add("ok");beep(900);setTimeout(function(){b.textContent="Copy";b.classList.remove("ok");},1500);};(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(done).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();done();});};
 $("sOpen").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0){$("sMsg").textContent="Getting your code. Try again in a second.";return;}try{if(navigator.clipboard)navigator.clipboard.writeText(c).catch(function(){});}catch(e){}beep(900);$("sWait").hidden=false;$("sCheck").hidden=false;$("sOpen").classList.add("sent");$("sMsg").textContent="";window.open(PAIR_URL,"_blank","noopener");};
 $("sCheck").onclick=function(){var m=$("sMsg");m.textContent="Checking...";
   call("pair-check").then(function(j){if(j.ok&&j.paired){S.paired=j.email;save();setupDone();}else{m.textContent="Not approved yet. It checks on its own.";beep(220);}}).catch(function(){m.textContent="Could not reach the app. Check the internet.";});};
@@ -1658,7 +1743,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.20";
+var WIDGET_VERSION="0.4.21";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
