@@ -413,6 +413,13 @@ header{align-items:center}
 .brand{display:flex;align-items:baseline;gap:12px;min-width:0}
 .brand .ver{display:flex;align-items:baseline;gap:8px;text-align:left;min-width:0;opacity:.55}
 .brand .ver small{white-space:nowrap}
+/* Chrome autofill: keep the typed text readable on the dark pill (it paints a white fill and left white text) */
+#pNew .pform input:-webkit-autofill,
+#pNew .pform input:-webkit-autofill:hover,
+#pNew .pform input:-webkit-autofill:focus,
+#pNew .pform input:-webkit-autofill:active{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #1b252d inset!important;box-shadow:0 0 0 1000px #1b252d inset!important;border-radius:12px;transition:background-color 600000s 0s,color 600000s 0s}
+#pNew .pform input:autofill{-webkit-text-fill-color:#fff!important;color:#fff!important;caret-color:#fff}
+.kitin:-webkit-autofill,.kitin:-webkit-autofill:focus{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #0b1b28 inset!important;box-shadow:0 0 0 1000px #0b1b28 inset!important;transition:background-color 600000s 0s,color 600000s 0s}
 </style>
 </head>
 <body>
@@ -882,7 +889,7 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.15</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.16</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -949,7 +956,7 @@ var ac;
 function beep(){}
 function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2);}).join("");});}
 function call(op,body){body=body||{};body.op=op;body.wid=S.wid;return fetch(API,{method:"POST",headers:{"Content-Type":"application/json","X-Widget-Id":S.wid,"X-Widget-Key":S.wkey},body:JSON.stringify(body)}).then(function(r){return r.json();});}
-function pairStart(){S.code="GETTING CODE...";S.codeAt=Date.now();sha(S.wkey).then(function(h){return call("pair-start",{keyHash:h});}).then(function(j){if(j.ok){S.code=j.code;S.codeAt=Date.now();S.err="";}else{S.code="";S.err=j.error||"Could not get a code.";}save();}).catch(function(){S.code="";S.err="Could not reach the app.";});}
+function pairStart(){if(S.email)S.askTried=true;S.code="GETTING CODE...";S.codeAt=Date.now();sha(S.wkey).then(function(h){return call("pair-start",{keyHash:h,email:S.email||""});}).then(function(j){if(j.ok){S.code=j.code;S.codeAt=Date.now();S.asked=!!j.asked;S.err="";}else{S.code="";S.err=j.error||"Could not get a code.";}save();}).catch(function(){S.code="";S.err="Could not reach the app.";});}
 function pairCheck(){call("pair-check").then(function(j){if(j.ok&&j.paired){S.paired=j.email;S.code="";beep(1200);save();connPaint();if(S.view==="search")paintLeft();}}).catch(function(){});}
 /* the same 9 field cluster the search writes */
 function parseTxt(t){var out=[],cur=null;String(t).split(/\r?\n/).forEach(function(l){var m=/^\s*(title|employer|city|miles|pay|clearance|why|url|category|site|board):\s*(.*)$/i.exec(l);if(!m)return;var k=m[1].toLowerCase();if(k==="title"){cur={};out.push(cur);}if(cur)cur[k]=m[2].trim();});return out.filter(function(j){return j.title;});}
@@ -1078,8 +1085,8 @@ function busySearch(){return S.searches.some(function(s){return ACTIVE[s.status]
 function paintLeft(){
   var L=$("left");if(!L)return;
   if(!S.paired&&!window.GUIDE_ON){
-    if(!S.code||Date.now()-(S.codeAt||0)>9*60*1000)pairStart();
-    L.innerHTML='<div class="pane pairbox"><span class="plate">Step 1 &middot; pair this widget</span><p>Open the Amelia Job Search app, press Pair my widget, enter your email and this code, then press Send. Chad approves you.</p><div class="code" id="lcode">'+esc(S.code||"GETTING CODE...")+'</div><div class="row"><button class="go" id="lsetup">Walk me through it</button></div></div>';
+    if(!S.code||Date.now()-(S.codeAt||0)>9*60*1000||(S.email&&!S.askTried))pairStart();
+    L.innerHTML=S.asked?'<div class="pane pairbox"><span class="plate">Pair this widget</span><p>Waiting for Chad to approve '+esc(S.email||"you")+'. This connects by itself.</p><div class="row"><button class="go" id="lsetup">Show me</button></div></div>':'<div class="pane pairbox"><span class="plate">Step 1 &middot; pair this widget</span><p>Open the Amelia Job Search app, press Pair my widget, enter your email and this code, then press Send. Chad approves you.</p><div class="code" id="lcode">'+esc(S.code||"GETTING CODE...")+'</div><div class="row"><button class="go" id="lsetup">Walk me through it</button></div></div>';
     $("lsetup").onclick=setupOpen;
     var tk=setInterval(function(){var c=$("lcode");if(!c||S.paired){clearInterval(tk);return;}c.textContent=S.code||"GETTING CODE...";},1000);
     return;}
@@ -1416,14 +1423,14 @@ function runLive(){
 /* ===== setup + connected badge ===== */
 function connPaint(){$("conn").hidden=!S.paired;acctPaint();}
 function acctPaint(){var a=$("acct"),b=$("presetupbtn"),m=$("acctMail"),o=$("acctOut");if(!a)return;var has=!!S.email;a.classList.toggle("has",has);b.hidden=!!S.paired;$("acctConn").hidden=!S.paired;b.classList.toggle("need",!S.paired);m.textContent=S.email||"";m.title=S.email||"";m.hidden=!has;o.hidden=!has;}
-function logout(){S.email="";S.paired="";S.code="";S.started=false;save();location.reload();}
+function logout(){S.email="";S.paired="";S.code="";S.started=false;S.wid="";S.wkey="";S.asked=false;S.askTried=false;save();location.reload();}
 $("presetupbtn").onclick=function(){setupOpen();};
 $("acctOut").onclick=function(e){e.preventDefault();logout();};
 acctPaint();
 function setupOpen(){
   var box=$("setup");box.hidden=false;
-  if(!S.code||S.code.indexOf("AJS-")!==0||Date.now()-(S.codeAt||0)>9*60*1000)pairStart();
-  var paint=function(){$("sCode").textContent=S.code||"GETTING CODE...";$("sEmail").textContent=S.email?S.email+"  \u2713":"";};paint();
+  if(!S.code||S.code.indexOf("AJS-")!==0||Date.now()-(S.codeAt||0)>9*60*1000||(S.email&&!S.askTried))pairStart();
+  var paint=function(){$("sCode").textContent=S.code||"GETTING CODE...";$("sEmail").textContent=S.email?S.email+"  \u2713":"";var fb=!S.asked&&/^AJS-/.test(S.code||"");var cb=document.querySelector("#setup .codebox"),ub=document.querySelector("#setup .urlbox");if(cb)cb.hidden=!fb;if(ub)ub.hidden=!fb;if(S.asked){$("sWait").hidden=false;$("sCheck").hidden=false;$("sMsg").textContent="Sent to Chad. This connects by itself once he approves you.";}else if(!fb){$("sMsg").textContent=S.err?S.err:"Getting ready...";}else if($("sMsg").textContent==="Getting ready..."){$("sMsg").textContent="";}};paint();
   var t=setInterval(function(){if(box.hidden){clearInterval(t);return;}paint();if(S.paired){clearInterval(t);setupDone();}},1000);
 }
 function setupDone(){var box=$("setup");if(box.hidden)return;$("sMsg").textContent="Connected. Welcome aboard.";beep(1200);
@@ -1498,7 +1505,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.15";
+var WIDGET_VERSION="0.4.16";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
