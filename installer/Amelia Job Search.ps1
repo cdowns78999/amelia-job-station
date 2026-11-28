@@ -2,7 +2,7 @@
 # Every run: loading screen -> install if missing -> check GitHub for a newer widget -> open the widget window.
 # Touches only %LOCALAPPDATA%\AmeliaJobStation and one Desktop shortcut. No admin, no services, no hidden tasks.
 param([switch]$NoWindow, [switch]$Handoff)
-$LauncherVersion = "1.1.2"
+$LauncherVersion = "1.2.0"
 $ErrorActionPreference = "Stop"
 $Repo = "https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main"
 $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch"
@@ -12,22 +12,88 @@ $Profile2 = Join-Path $Home2 "chrome-profile"
 $Log = Join-Path $Home2 "launcher.log"
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-# ---------- loading window, EGA colours ----------
-$f = New-Object Windows.Forms.Form
-$f.FormBorderStyle = "None"; $f.StartPosition = "CenterScreen"; $f.Size = New-Object Drawing.Size(520, 240)
-$f.BackColor = [Drawing.Color]::FromArgb(0, 0, 170); $f.TopMost = $true; $f.Opacity = 0
-$t = New-Object Windows.Forms.Label; $t.Text = "AMELIA JOB SEARCH"; $t.ForeColor = [Drawing.Color]::FromArgb(255, 255, 85)
-$t.Font = New-Object Drawing.Font("Consolas", 20, [Drawing.FontStyle]::Bold); $t.AutoSize = $true; $t.Location = New-Object Drawing.Point(24, 30)
-$s = New-Object Windows.Forms.Label; $s.Text = "LOADING..."; $s.ForeColor = [Drawing.Color]::FromArgb(85, 255, 255)
-$s.Font = New-Object Drawing.Font("Consolas", 12); $s.AutoSize = $true; $s.Location = New-Object Drawing.Point(26, 90)
-$bar = New-Object Windows.Forms.Panel; $bar.BackColor = [Drawing.Color]::Black; $bar.Location = New-Object Drawing.Point(26, 140); $bar.Size = New-Object Drawing.Size(468, 30)
-$fill = New-Object Windows.Forms.Panel; $fill.BackColor = [Drawing.Color]::FromArgb(85, 255, 85); $fill.Location = New-Object Drawing.Point(3, 3); $fill.Size = New-Object Drawing.Size(0, 24)
-$bar.Controls.Add($fill); $f.Controls.AddRange(@($t, $s, $bar))
-function Step($text, $pct) {
-  $s.Text = $text; $fill.Width = [int](462 * $pct / 100) - (([int](462 * $pct / 100)) % 22) # chunky blocks
-  [Windows.Forms.Application]::DoEvents(); Add-Content -Path $Log -Value "$(Get-Date -Format s) $text" -ErrorAction SilentlyContinue
+# ---------- install screen (first install only) and welcome screen (every later start), widget colours ----------
+# First install: about 10 seconds, six notes gliding past (current one lit, one faded above and below) and a segmented bar to 100%.
+# Every later start: a short welcome, then straight to the widget.
+$IsFirst = -not (Test-Path $Widget)
+$ResumePath = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Resume"
+$Notes = @(
+  "Installing the app to $Home2",
+  "Checking for the newest version. Updates arrive on their own.",
+  "Loading the widget and the US city list. Soon you will pick where to work.",
+  "Adding your J icon and desktop shortcut. Next time, one click opens everything.",
+  "Creating your Resume folder at $ResumePath. Your resume PDF will live here.",
+  "Opening your widget. Step 1 is your resume, and it takes about 2 clicks."
+)
+# ---- install screen drawing (start) ----
+function Get-RoundPath([double]$x, [double]$y, [double]$w, [double]$h, [double]$r) {
+  $p = New-Object Drawing.Drawing2D.GraphicsPath
+  $d = $r * 2
+  $p.AddArc($x, $y, $d, $d, 180, 90); $p.AddArc($x + $w - $d, $y, $d, $d, 270, 90)
+  $p.AddArc($x + $w - $d, $y + $h - $d, $d, $d, 0, 90); $p.AddArc($x, $y + $h - $d, $d, $d, 90, 90)
+  $p.CloseFigure(); return $p
 }
-if (-not $NoWindow) { $f.Show(); for ($i = 0; $i -le 20; $i++) { $f.Opacity = $i / 20; [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 50 } }
+function Draw-Screen($g, [double]$pct, [double]$pos, [bool]$first, $notes) {
+  $g.SmoothingMode = "AntiAlias"; $g.TextRenderingHint = "ClearTypeGridFit"
+  $g.Clear([Drawing.Color]::FromArgb(5, 9, 14))
+  $cy = [Drawing.Color]::FromArgb(56, 232, 255)
+  $g.DrawRectangle((New-Object Drawing.Pen($cy, 1)), 0, 0, 599, 319)
+  $fT = New-Object Drawing.Font("Impact", 20); $fP = New-Object Drawing.Font("Segoe UI Semibold", 11)
+  $fN = New-Object Drawing.Font("Consolas", 22, [Drawing.FontStyle]::Bold); $fS = New-Object Drawing.Font("Segoe UI", 10)
+  $sf = New-Object Drawing.StringFormat; $sf.Trimming = "EllipsisCharacter"; $sf.FormatFlags = "NoWrap"; $sf.LineAlignment = "Center"
+  if ($first) {
+    $g.DrawString("INSTALLING AMELIA JOB SEARCH", $fT, [Drawing.Brushes]::White, 28, 18)
+    for ($i = 0; $i -lt $notes.Count; $i++) {
+      $d = $i - $pos; $ad = [math]::Abs($d)
+      if ($ad -gt 1.45) { continue }
+      $a = [math]::Max(0.0, [math]::Min(1.0, 1.0 - 0.72 * $ad))
+      $x = 28; $w = 544; $h = 44; $y = 148 + $d * 58 - $h / 2
+      $path = Get-RoundPath $x $y $w $h 22
+      $g.FillPath((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb([int](32 * $a), 255, 255, 255))), $path)
+      $g.DrawPath((New-Object Drawing.Pen([Drawing.Color]::FromArgb([int](200 * $a), 255, 255, 255), 1)), $path)
+      $tb = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb([int](255 * $a), 255, 255, 255))
+      $rc = New-Object Drawing.RectangleF(($x + 20), $y, ($w - 36), $h)
+      $g.DrawString($notes[$i], $fP, $tb, $rc, $sf)
+    }
+    # segmented bar and percent
+    $segs = 40; $on = [int][math]::Floor($pct / 100 * $segs)
+    for ($s = 0; $s -lt $segs; $s++) {
+      $col = if ($s -lt $on) { $cy } else { [Drawing.Color]::FromArgb(40, 255, 255, 255) }
+      $g.FillRectangle((New-Object Drawing.SolidBrush($col)), (30 + $s * 12), 262, 9, 22)
+    }
+    $g.DrawString(("{0}%" -f [int][math]::Round($pct)), $fN, [Drawing.Brushes]::White, 512, 256)
+  } else {
+    $g.DrawString("AMELIA JOB SEARCH", $fT, [Drawing.Brushes]::White, 28, 18)
+    $g.DrawString("WELCOME BACK", $fS, (New-Object Drawing.SolidBrush($cy)), 30, 62)
+    $path = Get-RoundPath 28 128 544 44 22
+    $g.FillPath((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(32, 255, 255, 255))), $path)
+    $g.DrawPath((New-Object Drawing.Pen([Drawing.Color]::FromArgb(200, 255, 255, 255), 1)), $path)
+    $g.DrawString("Opening your widget.", $fP, [Drawing.Brushes]::White, (New-Object Drawing.RectangleF(48, 128, 508, 44)), $sf)
+  }
+}
+# ---- install screen drawing (end) ----
+$f = New-Object Windows.Forms.Form
+$f.FormBorderStyle = "None"; $f.StartPosition = "CenterScreen"; $f.Size = New-Object Drawing.Size(600, 320)
+$f.BackColor = [Drawing.Color]::FromArgb(5, 9, 14); $f.TopMost = $true; $f.Opacity = 0
+$pb = New-Object Windows.Forms.PictureBox; $pb.Dock = "Fill"; $f.Controls.Add($pb)
+$script:bmp = New-Object Drawing.Bitmap(600, 320)
+$script:cur = 0.0; $script:pos = 0.0; $script:t0 = Get-Date
+function Paint-Screen { $g = [Drawing.Graphics]::FromImage($script:bmp); Draw-Screen $g $script:cur $script:pos $IsFirst $Notes; $g.Dispose(); $pb.Image = $script:bmp; $pb.Refresh(); [Windows.Forms.Application]::DoEvents() }
+function Step($text, $pct) {
+  Add-Content -Path $Log -Value "$(Get-Date -Format s) $text" -ErrorAction SilentlyContinue
+  if ($NoWindow) { return }
+  if (-not $IsFirst) { [Windows.Forms.Application]::DoEvents(); return }
+  # which of the six notes belongs to this moment of the real install
+  $idx = if ($pct -le 15) { 0 } elseif ($pct -le 50) { 1 } elseif ($pct -le 65) { 2 } elseif ($pct -le 85) { 3 } elseif ($pct -le 92) { 4 } else { 5 }
+  $target = [double]$pct; $endPos = [double]$idx
+  # a first install takes at least about 10 seconds: each moment is not shown before its share of the ten seconds
+  $due = $script:t0.AddMilliseconds($target * 100)
+  $ms = [math]::Max(0.0, ($due - (Get-Date)).TotalMilliseconds)
+  $frames = [math]::Max(1, [int]($ms / 40))
+  $c0 = $script:cur; $p0 = $script:pos
+  for ($k = 1; $k -le $frames; $k++) { $script:cur = $c0 + ($target - $c0) * $k / $frames; $script:pos = $p0 + ($endPos - $p0) * $k / $frames; Paint-Screen; if ($ms -gt 0) { Start-Sleep -Milliseconds 40 } }
+}
+if (-not $NoWindow) { Paint-Screen; $f.Show(); for ($i = 0; $i -le 20; $i++) { $f.Opacity = $i / 20; [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 30 } }
 
 try {
   New-Item -ItemType Directory -Force -Path $Home2 | Out-Null
