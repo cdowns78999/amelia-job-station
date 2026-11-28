@@ -890,7 +890,7 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.18</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.19</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1060,6 +1060,7 @@ function paintResume(el){
   el.innerHTML=h;
   el.querySelectorAll("[data-kit]").forEach(function(li){li.onclick=function(e){if(e.target.closest("button,input,a"))return;var id=li.getAttribute("data-kit");if(id==="final")return;
     if(!S.kitAll&&li.classList.contains("later"))return; /* only the lit step ticks in the minimal view */
+    if(id==="drive"&&!k.done.drive&&!driveOk(k.links.folder)){msg("Paste your Google Drive folder link first, then tick this step.");var di=li.querySelector(".kitin");if(di){di.classList.add("bad");di.focus();}return;}
     k.done[id]=!k.done[id];beep(k.done[id]?880:440);save();paintResume(el);};});
   var ka=$("kitall");if(ka)ka.onclick=function(){S.kitAll=!S.kitAll;beep(600);save();el.querySelector(".kit").classList.toggle("all",S.kitAll);ka.textContent=S.kitAll?"Show less":"See all";};
   el.querySelectorAll(".kitin").forEach(function(inp){inp.oninput=function(){k.links[inp.getAttribute("data-link")]=inp.value.trim();save();drvRefresh(el,k);};});
@@ -1508,7 +1509,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.18";
+var WIDGET_VERSION="0.4.19";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
