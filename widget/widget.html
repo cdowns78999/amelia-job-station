@@ -889,7 +889,7 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.16</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.17</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1084,15 +1084,9 @@ function paintSearch(el){
 function busySearch(){return S.searches.some(function(s){return ACTIVE[s.status];});}
 function paintLeft(){
   var L=$("left");if(!L)return;
-  if(!S.paired&&!window.GUIDE_ON){
-    if(!S.code||Date.now()-(S.codeAt||0)>9*60*1000||(S.email&&!S.askTried))pairStart();
-    L.innerHTML=S.asked?'<div class="pane pairbox"><span class="plate">Pair this widget</span><p>Waiting for Chad to approve '+esc(S.email||"you")+'. This connects by itself.</p><div class="row"><button class="go" id="lsetup">Show me</button></div></div>':'<div class="pane pairbox"><span class="plate">Step 1 &middot; pair this widget</span><p>Open the Amelia Job Search app, press Pair my widget, enter your email and this code, then press Send. Chad approves you.</p><div class="code" id="lcode">'+esc(S.code||"GETTING CODE...")+'</div><div class="row"><button class="go" id="lsetup">Walk me through it</button></div></div>';
-    $("lsetup").onclick=setupOpen;
-    var tk=setInterval(function(){var c=$("lcode");if(!c||S.paired){clearInterval(tk);return;}c.textContent=S.code||"GETTING CODE...";},1000);
-    return;}
   var busy=busySearch(),pend=S.pending&&sFind(S.pending),open=!!S.stackOpen&&!pend;
   L.innerHTML='<button id="starter" class="'+(open?"on":"")+'"'+(busy||pend?" disabled":"")+'><span class="plus">+</span><span><span class="st1" style="display:block">Create job search for Miles</span><span class="st2" style="display:block">'+
-    (busy?"Your search is out with Miles. You can make the next one when it comes back.":pend?"Your search tile is ready below.":open?"Pick your answers below, one block at a time.":"Tap to begin. On site, remote, or both.")+'</span></span></button><div id="stack"></div><div id="pendbox"></div>'+
+    (!S.paired?"Press Pre-setup at the top right to connect first.":busy?"Your search is out with Miles. You can make the next one when it comes back.":pend?"Your search tile is ready below.":open?"Pick your answers below, one block at a time.":"Tap to begin. On site, remote, or both.")+'</span></span></button><div id="stack"></div><div id="pendbox"></div>'+
     (!(S.kit&&S.kit.complete)?'<div class="mute" style="margin-top:14px">'+Math.max(0,2-(S.sent||0))+" of 2 free searches left before your resume is needed.</div>":"")+'<div class="msg" id="msg"></div>';
   $("starter").onclick=function(){S.stackOpen=!S.stackOpen;beep(S.stackOpen?760:440);save();$("starter").classList.toggle("on",S.stackOpen);renderStack();};
   if(open)renderStack(true);
@@ -1232,6 +1226,7 @@ function loader(box,steps){
 }
 function sendSearch(s,fromEl){
   if((S.sent||0)>=2&&!(S.kit&&S.kit.complete)){msg("Nice start. Finish your resume first (Resume slider) before you send more searches.");beep(220);return;}
+  if(!S.paired){msg("Connect first. Press Pre-setup at the top right.");setupOpen();return;}
   if(busySearch()){msg("One search at a time. Wait for the one with Miles to come back.");return;}
   var row=fromEl.querySelector(".row"),box=document.createElement("div");row.replaceWith(box);
   var L=loader(box,["Checking your search","Sending it to Miles","Saving it in your directory"]),p=payload(s),reply=null;
@@ -1505,7 +1500,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.16";
+var WIDGET_VERSION="0.4.17";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
