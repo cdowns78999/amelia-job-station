@@ -1025,7 +1025,7 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.21</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.22</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1066,9 +1066,9 @@ if(!S.searches){
   S.searches=[];
   var old=S.jobs.filter(function(j){return !j.searchId;});
   if(old.length){old.forEach(function(j){j.searchId="earlier";});S.searches.push({id:"earlier",label:"Earlier searches",made:Date.now(),status:"done",jobIds:old.map(function(j){return j.id;})});}
-  if(S.req&&ACTIVE[S.req.status]){var q=S.req.req||{};S.searches.unshift({id:"r"+S.req.id,reqId:S.req.id,made:Date.now(),status:S.req.status,mode:{onsite:q.mode!=="remote",remote:q.mode==="remote"},place:q.cities&&q.cities[0]?{city:q.cities[0],state:"",zip:""}:null,miles:q.miles||25,lanes:[q.lane||"indeed"],boards:[],kinds:q.kinds||[],total:q.total||6,jobIds:[]});}
+  if(S.req&&ACTIVE[S.req.status]){var q=S.req.req||{};S.searches.unshift({id:"r"+S.req.id,reqId:S.req.id,made:Date.now(),status:S.req.status,mode:{onsite:q.mode!=="remote",remote:q.mode==="remote"},place:q.cities&&q.cities[0]?{city:q.cities[0],state:"",zip:""}:null,miles:q.miles||25,lanes:[q.lane||"indeed"],boards:[],kinds:q.kinds||[],total:q.total||10,jobIds:[]});}
 }
-function newDraft(){return{mode:{onsite:false,remote:false},place:null,miles:10,lanes:[],boards:[],kinds:[],total:6,shut:{}};}
+function newDraft(){return{mode:{onsite:false,remote:false},place:null,miles:10,lanes:[],boards:[],kinds:[],total:10,shut:{}};}
 S.draft=S.draft||newDraft();
 function rand(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,function(b){return("0"+b.toString(16)).slice(-2);}).join("");}
 if(!S.wid){S.wid=rand(12);S.wkey=rand(24);}
@@ -1395,7 +1395,7 @@ function wirePlace(b){
 /* --- Done: the stack folds into one search tile --- */
 function modeOf(s){return s.mode.onsite&&s.mode.remote?"both":s.mode.remote?"remote":"onsite";}
 function sTitle(s){if(s.label)return s.label;var a=[];if(s.mode&&s.mode.onsite&&s.place)a.push((s.place.city||"")+(s.place.state?", "+s.place.state:"")+" Â· "+s.miles+" mi");if(s.mode&&s.mode.remote)var nb=(s.boards||[]).length;a.push("Remote Â· "+nb+(nb===1?" board":" boards"));return a.join(" + ")||"Job search";}
-function sSub(s){if(s.id==="earlier")return "Jobs from before the redesign";var a=[];if(s.mode&&s.mode.onsite)a.push((s.lanes||[]).map(siteLabel).join(" and "));if(s.kinds)a.push(s.kinds.slice(0,3).join(", ")+(s.kinds.length>3?" and "+(s.kinds.length-3)+" more":""));a.push((s.total||6)+" jobs");return a.filter(Boolean).join(" Â· ");}
+function sSub(s){if(s.id==="earlier")return "Jobs from before the redesign";var a=[];if(s.mode&&s.mode.onsite)a.push((s.lanes||[]).map(siteLabel).join(" and "));if(s.kinds)a.push(s.kinds.slice(0,3).join(", ")+(s.kinds.length>3?" and "+(s.kinds.length-3)+" more":""));a.push((s.total||10)+" jobs");return a.filter(Boolean).join(" Â· ");}
 function makeTile(){
   var d=S.draft;if(!ready(d)||!d.kinds.length)return;
   var s={id:"s"+Date.now().toString(36),made:Date.now(),status:"draft",mode:{onsite:d.mode.onsite,remote:d.mode.remote},place:d.place,miles:d.miles,lanes:d.lanes.slice(),boards:d.boards.slice(),kinds:d.kinds.slice(),total:d.total,jobIds:[]};
@@ -1743,7 +1743,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.21";
+var WIDGET_VERSION="0.4.22";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
