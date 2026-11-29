@@ -321,6 +321,81 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #ghand{position:fixed;left:0;top:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--cyan);background:rgba(56,232,255,.25);z-index:70;pointer-events:none;opacity:0;transition:left .7s var(--glide),top .7s var(--glide),opacity .3s,transform .15s}
 #ghand.on{opacity:1}#ghand.tap{transform:scale(.6)}
 
+/* ===== one resume tile 2026-11-28 ===== */
+.rail{display:flex;align-items:flex-start;gap:4px;margin:4px 0 12px}
+.rail .stop{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px 0;color:var(--dim);letter-spacing:0;text-transform:none;cursor:pointer;position:relative}
+.rail .stop:disabled{cursor:default}
+.rail .stop::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--hair2);z-index:0}
+.rail .stop:first-child::before{display:none}
+.rail .stop.done::before,.rail .stop.now::before,.rail .stop.open::before{background:rgba(62,207,106,.6)}
+.rail .dot{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;border:2px solid var(--hair);background:#05090e;color:var(--dim);transition:all .4s var(--glide)}
+.rail .stop.done .dot,.rail .stop.open .dot{border-color:var(--ok);color:var(--ok);background:rgba(62,207,106,.12)}
+.rail .stop.now .dot{border-color:var(--cyan);color:#05090e;background:var(--cyan);box-shadow:0 0 14px rgba(56,232,255,.6);transform:scale(1.12)}
+.rail .stop small{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.rail .stop.now small{color:#fff}
+.rail .stop.later{opacity:.35}
+@media (max-width:520px){.rail .stop small{display:none}}
+.kit.stage .kitbar{display:none}
+.kit.stage .kitsteps li.done,.kit.stage .kitsteps li.later,.kit.stage .kitsteps li.done8{display:none}
+.kit.stage .kitsteps li.now{border-bottom-color:transparent}
+.kit.stage .kitsteps li.now.isdone{opacity:1}
+.kit.stage .kitsteps li.now.isdone b{text-decoration:none;color:#fff}
+.kit.stage .kitsteps li.stagein{animation:stagein .5s var(--glide) both}
+@keyframes stagein{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.stagego{margin-top:14px}
+.kit:not(.stage) .stagego{display:none}
+@media (prefers-reduced-motion:reduce){.kit.stage .kitsteps li.stagein{animation:none}}
+.ex{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(56,232,255,.06);border:1px dashed rgba(56,232,255,.4)}
+.ex .exl{display:block;font-weight:700;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.ex .exrow{padding:3px 0;color:var(--text);animation:exin .5s var(--glide) both}
+.ex .exrow.dim{color:var(--dim)}
+.ex .exa{color:var(--cyan);margin:0 4px}
+.ex .exok{color:var(--ok);font-weight:800}
+.ex .exwho{display:inline-block;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--hair);margin-right:6px;color:var(--dim)}
+.ex .exwho.gem{color:#9db8ff;border-color:rgba(130,170,255,.6)}
+@keyframes exin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ex .exrow{animation:none}}
+/* ===== one frame per slider 2026-11-28: the goal bar is the tile header, the slider content is the stack inside ===== */
+#onetile{position:relative;background:var(--plate);border:2px solid var(--cyan);box-shadow:inset 0 0 40px rgba(56,232,255,.18),inset 0 0 0 1px rgba(255,255,255,.06);padding:0 22px 22px;clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px);margin-top:6px}
+#onetile #goal{position:static;margin:0 -22px 16px;border:0;border-bottom:1px solid var(--hair2);border-radius:0;background:rgba(0,0,0,.28);-webkit-backdrop-filter:none;backdrop-filter:none}
+#onetile #stage{min-height:360px}
+#onetile #stage .pane.cut{border:0;box-shadow:none;clip-path:none;background:none;padding:0}
+#onetile #stage .pane.cut::before{display:none}
+#onetile #tracker.pane{border:0;border-top:1px solid var(--hair2);box-shadow:none;background:none;padding:18px 0 0}
+#onetile #tracker.pane::before{display:none}
+@media (max-width:520px){#onetile{padding:0 12px 16px}#onetile #goal{margin:0 -12px 12px}}
+.kitbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* ===== itemized expandable fields 2026-11-28 ===== */
+.accs{display:block}
+.acc{border-bottom:1px solid var(--hair2)}
+.acc:last-child{border-bottom:0}
+.acch{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:16px 2px;color:#fff;letter-spacing:0;text-transform:none;cursor:pointer}
+.acch:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.acct{font-family:var(--hd);font-size:1.2rem;letter-spacing:.03em;text-transform:uppercase;color:#fff}
+.accm{margin-left:auto;color:var(--dim);font-size:.85rem;display:flex;gap:8px;align-items:center}
+.acchev{color:var(--dim);transition:transform .45s var(--glide)}
+.acc.open .acchev{transform:rotate(180deg);color:var(--cyan)}
+.accb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--panel)}
+.acc.open .accb{grid-template-rows:1fr}
+.accb>.acci{overflow:hidden;min-height:0}
+.accp{padding:2px 0 18px}
+.rdrow:empty{display:none}
+.rdrow{margin-bottom:8px}
+.kit.acc .kitsteps li{opacity:1;cursor:pointer;padding:14px 0;border-bottom:1px solid var(--hair2);align-items:flex-start}
+.kit.acc .kitsteps li:last-child{border-bottom:0}
+.kit.acc .kitsteps li.later{opacity:1;border-bottom-color:var(--hair2)}
+.kit.acc .kitsteps li.done{opacity:.8;padding:14px 0}
+.kit.acc .kitsteps li.done8{cursor:default;opacity:.55}
+.kit.acc .kitsteps li .help{grid-template-rows:0fr;opacity:0}
+.kit.acc .kitsteps li.now .help{grid-template-rows:1fr;opacity:1}
+.kit.acc .kitsteps li.done8 .help{grid-template-rows:0fr;opacity:0}
+.kit.acc .kitsteps li.now{opacity:1}
+.kit.acc .kitsteps li.now.done b{color:#fff;text-decoration:none}
+.kit.acc .kitsteps .box{cursor:pointer}
+.rchev{margin-left:auto;align-self:flex-start;padding-top:2px;color:var(--dim);transition:transform .45s var(--glide)}
+.kit.acc li.now .rchev{transform:rotate(180deg);color:var(--cyan)}
+.kit.acc li.done8 .rchev{display:none}
+.kit.acc .stagego{display:flex;margin-top:14px}
 /* ===== saver redesign 2026-11-28 ===== */
 .waitz{margin-top:18px;padding:14px;border-radius:20px;background:linear-gradient(180deg,rgba(40,110,255,.22),rgba(20,60,170,.14));border:1px solid rgba(90,150,255,.45);min-height:92px}
 .waitz .colh{margin-bottom:8px}
@@ -1025,15 +1100,15 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.22</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.23</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
     </div>
   </header>
   <nav id="views"><span id="vbar"></span></nav>
-  <section id="goal"></section>
-  <main id="stage"></main>
+  <div id="onetile"><section id="goal"></section>
+  <main id="stage"></main></div>
 </div>
 <script>
 (function(){
@@ -1137,13 +1212,13 @@ function paintGoal(){
   var n=cur<0?4:cur+1,now=cur<0?"Every goal is done. Keep the cycle going.":GOALS[cur][0];
   var detail="";
   if(cur===0)detail='<div class="mute">Open the Resume slider and work the Resume Kit. This ticks itself when the kit is complete.</div><div class="row"><button class="go tiny" data-goview="resume">Open Resume</button></div>';
-  if(cur===1){var p=S.pre,box=function(k,label,help){return '<li data-pre="'+k+'" class="'+(p[k]?"done":"")+'"><span class="box">'+(p[k]?"âœ“":"")+"</span><div><b>"+label+'</b><div class="mute">'+help+"</div></div></li>";};
+  if(cur===1){var p=S.pre,box=function(k,label,help){return '<li data-pre="'+k+'" class="'+(p[k]?"done":"")+'"><span class="box">'+(p[k]?"✓":"")+"</span><div><b>"+label+'</b><div class="mute">'+help+"</div></div></li>";};
     detail='<ul class="steps">'+box("acc","Create your LinkedIn and Indeed accounts","Free sign up at linkedin.com and indeed.com with the same email.")+box("li","Upload your resume to LinkedIn","Me, View profile, Add profile section, or Resume in Job seeker settings.")+box("ind","Upload your resume to Indeed","Profile, Resume, Upload resume (First-Last-Resume.pdf).")+box("fin","Finish every piece on each site","Headline, photo, experience, skills, location and job preferences.")+"</ul>"+
       '<input class="kitin" id="liurl" placeholder="LinkedIn profile link, like https://www.linkedin.com/in/your-name" value="'+esc(p.liUrl)+'"><input class="kitin" id="indurl" placeholder="Indeed resume or profile link" value="'+esc(p.indUrl)+'"><div class="row"><button class="go tiny" id="presave">Save my links</button></div>';}
   if(cur===2)detail='<div class="mute">Open Job search, press Create job search for Miles, and send your first search.</div><div class="row"><button class="go tiny" data-goview="search">Open Job search</button></div>';
   if(cur===3)detail='<div class="mute">Reach out to every job you applied to, call back twice a week, and log each reply in Saved jobs.</div><div class="row"><button class="go tiny" id="g4">Mark this goal done</button></div>';
-  var rows=GOALS.map(function(x,i){var cls=done[i]?"d":i===cur?"c":"";return '<div class="grow '+cls+'"><span class="gn">'+(done[i]?"âœ“":i+1)+'</span><div class="gx">'+esc(x[0])+(i===cur?'<div class="gdetail">'+detail+"</div>":"")+"</div></div>";}).join("");
-  g.innerHTML='<div class="gbar"><span class="gnum">GOAL '+n+' OF 4</span><span class="gnow">'+esc(now)+'</span><span class="gdots">'+done.map(function(d,i){return "<i class=\""+(d?"d":i===cur?"c":"")+"\"></i>";}).join("")+'</span><span class="chev">â–¾</span></div><div class="gbody"><div><div class="ginner">'+rows+"</div></div></div>";
+  var rows=GOALS.map(function(x,i){var cls=done[i]?"d":i===cur?"c":"";return '<div class="grow '+cls+'"><span class="gn">'+(done[i]?"✓":i+1)+'</span><div class="gx">'+esc(x[0])+(i===cur?'<div class="gdetail">'+detail+"</div>":"")+"</div></div>";}).join("");
+  g.innerHTML='<div class="gbar"><span class="gnum">GOAL '+n+' OF 4</span><span class="gnow">'+esc(now)+'</span><span class="gdots">'+done.map(function(d,i){return "<i class=\""+(d?"d":i===cur?"c":"")+"\"></i>";}).join("")+'</span><span class="chev">▾</span></div><div class="gbody"><div><div class="ginner">'+rows+"</div></div></div>";
   g.querySelector(".gbar").onclick=function(){g.classList.toggle("open");S.goalOpen=g.classList.contains("open");save();};
   g.classList.toggle("open",!!S.goalOpen);
   g.querySelectorAll("[data-goview]").forEach(function(b){b.onclick=function(){setView(b.getAttribute("data-goview"));};});
@@ -1230,30 +1305,49 @@ function drvRefresh(el,k){var v=k.links.folder||"",ok=driveOk(v);
   el.querySelectorAll(".drvout").forEach(function(d){d.classList.toggle("none",!ok);d.querySelector("[data-drvname]").textContent=drvShort(v);d.querySelector("[data-drvopen]").setAttribute("data-open",v);});
   el.querySelectorAll("[data-drvhint]").forEach(function(x){x.hidden=ok;});
   el.querySelectorAll('.kitin[data-link="folder"]').forEach(function(o){if(o.value!==v&&document.activeElement!==o)o.value=v;});}
+/* one worked example per resume step; it plays each time the step glides in */
+function exampleHtml(id){
+  var row=function(t,i,c){return '<div class="exrow'+(c?" "+c:"")+'" style="animation-delay:'+(i*0.28)+'s">'+t+"</div>";};
+  var E={
+    folder:row('<span class="exi">&#128193;</span> Documents <span class="exa">&rsaquo;</span> <span class="exi">&#128193;</span> <b>Resume</b>',0)+row("Your finished resume will live in this folder.",1,"dim"),
+    p1:row('<span class="exwho">You</span> paste the prompt',0)+row('<span class="exwho gem">Gemini</span> Welcome to the Resume Builder. Is this a new resume or an update?',1),
+    pdf:row('<span class="exi">&#128196;</span> <b>First-Last-Resume.pdf</b>',0)+row('<span class="exa">&darr;</span> dropped on the tile',1,"dim")+row('<span class="exok">&#10003;</span> Saved in your Resume folder',2),
+    upload:row('<span class="exi">&#128193;</span> <b>Resume</b> <span class="exa">&rsaquo;</span> <span class="exi">&#128196;</span> First-Last-Resume.pdf',0)+row("Drag the PDF into the Drive folder, then wait for the bar to finish.",1,"dim"),
+    share:row('General access',0,"dim")+row('<span class="exi">&#127760;</span> <b>Anyone with the link</b> <span class="exa">&rsaquo;</span> Viewer',1)+row('<span class="exok">&#10003;</span> Press Done',2),
+    final:row('Folder link <span class="exa">&rsaquo;</span> drive.google.com/drive/folders/&hellip;',0)+row('Resume link <span class="exa">&rsaquo;</span> drive.google.com/file/d/&hellip;',1)
+  };
+  return E[id]?'<div class="ex"><span class="exl">Example</span>'+E[id]+"</div>":"";
+}
 function paintResume(el){
   var k=S.kit,n=KIT.filter(function(x){return k.done[x[0]];}).length,h;
-  if(k.complete)h='<div class="pane cut"><span class="plate">Resume complete</span><h2 style="font-family:var(--hd);font-weight:400;font-size:2rem;margin:0;color:#fff">YOUR RESUME IS SAVED AND SHARED</h2><p class="mute">Job search is ready to use it.</p><button class="rdone" data-open="'+esc(rdoneUrl())+'"><b>RESUME DONE</b><small>Open it on Google Drive</small></button><ul class="steps">'+KIT.map(function(x){return '<li class="done"><span class="box">âœ“</span><b>'+esc(x[1])+"</b></li>";}).join("")+'</ul><div class="row"><button class="go" data-open="'+esc(k.links.folder)+'">Open my Drive folder</button><button id="kitreset">Start over</button></div><div class="msg" id="msg"></div></div>';
+  if(k.complete)h='<div class="pane cut"><span class="plate">Resume complete</span><h2 style="font-family:var(--hd);font-weight:400;font-size:2rem;margin:0;color:#fff">YOUR RESUME IS SAVED AND SHARED</h2><p class="mute">Job search is ready to use it.</p><button class="rdone" data-open="'+esc(rdoneUrl())+'"><b>RESUME DONE</b><small>Open it on Google Drive</small></button><ul class="steps">'+KIT.map(function(x){return '<li class="done"><span class="box">✓</span><b>'+esc(x[1])+"</b></li>";}).join("")+'</ul><div class="row"><button class="go" data-open="'+esc(k.links.folder)+'">Open my Drive folder</button><button id="kitreset">Start over</button></div><div class="msg" id="msg"></div></div>';
   else{
     /* minimal by default (Chad, 2026-11-12): only the step you are on is lit, the rest sit barely visible. See all opens every step. */
-    var all=!!S.kitAll,cur=KIT.findIndex(function(x){return x[0]!=="final"&&!k.done[x[0]];});if(cur<0)cur=KIT.length-1;
+    var cur=KIT.findIndex(function(x){return x[0]!=="final"&&!k.done[x[0]];});if(cur<0)cur=KIT.length-1;
+    var openI=(typeof S.kitOpen==="number")?S.kitOpen:cur; /* -1 means every step is closed */
+    var nextBtn=function(id,on){return id==="final"?"":'<div class="row stagego"><button class="go" data-next="'+id+'" type="button">'+(on?"Open the next step":"Done, next step")+"</button></div>";};
     var intake='<div class="job" style="margin-top:10px"><p class="mute" style="margin-top:0">Paste your shared Google Drive folder link and the link to your resume PDF inside it.</p>'+
       '<input class="kitin" data-link="folder" placeholder="Google Drive folder link" value="'+esc(k.links.folder||"")+'"><input class="kitin" data-link="resume" placeholder="Resume PDF link" value="'+esc(k.links.resume||"")+'">'+
       '<div class="row"><button class="go" id="kitfinish">Check and finish</button></div></div>';
     var folderLink='<div class="row" style="margin-top:10px"><a class="flink" href="ameliajobs://resume">Open my Resume folder</a>'+(RES?'<button class="tiny" data-rcopy>Copy path</button>':'')+'</div>'+(RES?'<div class="mute rpath" title="'+esc(RES)+'">'+esc(RES)+'</div>':'');
     var extra=function(id){return id==="pdf"?'<div class="drop" id="pdfdrop" tabindex="0"><div class="dtitle">Drop your resume PDF here</div><div class="dsub" id="pdfsub">or click to pick it</div><div class="dbar" hidden><i></i></div><input type="file" id="pdfin" accept="application/pdf,.pdf" hidden></div><div class="row" style="margin-top:10px"><a class="flink" href="ameliajobs://copy">No luck? Copy the newest PDF from Downloads</a></div>':id==="drive"?driveIn(k):id==="upload"?driveOut(k)+folderLink:id==="folder"?folderLink:id==="p1"?'<div class="pboxes"><div class="pbox"><div class="pname">Resume prompt</div><button class="pdots" id="pshow" type="button" title="See the full prompt" aria-label="See the full prompt">&hellip;</button><button class="tiny go" id="copyprompt" type="button">Copy</button></div><div class="pbox"><div class="pname pink">gemini.google.com</div><button class="tiny lit" id="opengem" type="button">Open Gemini</button></div></div>':id==="final"?intake:"";};
-    h='<div class="pane cut kit'+(all?" all":"")+'"><div class="kith"><span class="kithead">Time to build your resume</span><button class="tiny" id="kitall">'+(all?"Show less":"See all")+'</button></div>'+
+    h='<div class="pane cut kit acc"><div class="kith"><span class="kithead">Time to build your resume</span><span class="kitbtns"><button class="tiny" id="example" type="button">See an example</button></span></div>'+
       '<div class="kitbar"><div style="width:'+Math.round(n/KIT.length*100)+'%"></div></div>'+
-      '<div class="row"><button id="example">See an example</button></div>'+
-      '<ul class="steps kitsteps">'+KIT.map(function(x,i){var on=k.done[x[0]],st=on?"done":i===cur?"now":"later";
-        return '<li data-kit="'+x[0]+'" class="'+st+'"><span class="box">'+(on?"âœ“":"")+'</span><div style="min-width:0;flex:1"><b>'+(i+1)+". "+esc(x[1])+'</b><div class="help"><div><div class="mute">'+esc(x[2])+"</div>"+extra(x[0])+"</div></div></div></li>";}).join("")+'<li class="later done8"><span class="box"></span><div style="min-width:0;flex:1"><b>8. Resume done</b><div class="help"><div><div class="mute">Opens your resume on Google Drive once you finish.</div></div></div></div></li>'+"</ul>"+
+      '<ul class="steps kitsteps">'+KIT.map(function(x,i){var on=k.done[x[0]],st=(i===openI?"now ":"")+(on?"done":"later");
+        return '<li data-kit="'+x[0]+'" class="'+st+'"><span class="box" role="checkbox" aria-checked="'+!!on+'" tabindex="0" aria-label="Mark step done">'+(on?"✓":"")+'</span><div style="min-width:0;flex:1"><b>'+(i+1)+". "+esc(x[1])+'</b><div class="help"><div><div class="mute">'+esc(x[2])+"</div>"+extra(x[0])+exampleHtml(x[0])+nextBtn(x[0],on)+'</div></div></div><span class="rchev" aria-hidden="true">&#9662;</span></li>';}).join("")+'<li class="later done8"><span class="box"></span><div style="min-width:0;flex:1"><b>8. Resume done</b><div class="help"><div><div class="mute">Opens your resume on Google Drive once you finish.</div></div></div></div></li>'+"</ul>"+
       '<div class="msg" id="msg"></div></div>';
   }
   el.innerHTML=h;
-  el.querySelectorAll("[data-kit]").forEach(function(li){li.onclick=function(e){if(e.target.closest("button,input,a,.drop"))return;var id=li.getAttribute("data-kit");if(id==="final")return;
-    if(!S.kitAll&&li.classList.contains("later"))return; /* only the lit step ticks in the minimal view */
-    if(id==="drive"&&!k.done.drive&&!driveOk(k.links.folder)){msg("Paste your Google Drive folder link first, then tick this step.");var di=li.querySelector(".kitin");if(di){di.classList.add("bad");di.focus();}return;}
-    k.done[id]=!k.done[id];beep(k.done[id]?880:440);save();paintResume(el);};});
-  var ka=$("kitall");if(ka)ka.onclick=function(){S.kitAll=!S.kitAll;beep(600);save();el.querySelector(".kit").classList.toggle("all",S.kitAll);ka.textContent=S.kitAll?"Show less":"See all";};
+  el.querySelectorAll("[data-kit]").forEach(function(li){var id=li.getAttribute("data-kit"),idx=KIT.findIndex(function(x){return x[0]===id;});
+    var head=function(e){return !e.target.closest(".help");};
+    li.onclick=function(e){if(!head(e)||li.classList.contains("done8"))return;
+      if(e.target.closest(".box")){tickStep(id,li);return;}
+      S.kitOpen=(openI===idx)?-1:idx;beep(openI===idx?440:760);save();paintResume(el);};
+    var bx=li.querySelector(".box");if(bx)bx.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();tickStep(id,li);}};});
+  function tickStep(id,li){
+    if(id==="drive"&&!k.done.drive&&!driveOk(k.links.folder)){msg("Paste your Google Drive folder link first, then tick this step.");var di=(li||el).querySelector(".kitin");if(di){di.classList.add("bad");di.focus();}return;}
+    k.done[id]=!k.done[id];S.kitOpen=null;beep(k.done[id]?880:440);save();paintGoal();paintResume(el);}
+  el.querySelectorAll("[data-next]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var id=b.getAttribute("data-next");if(k.done[id]){S.kitOpen=null;beep(600);save();paintResume(el);}else tickStep(id,b.closest("li"));};});
   el.querySelectorAll(".kitin").forEach(function(inp){inp.oninput=function(){k.links[inp.getAttribute("data-link")]=inp.value.trim();save();drvRefresh(el,k);};});
   var kf=$("kitfinish");if(kf)kf.onclick=function(){var L=k.links,bad=[];if(!driveOk(L.folder))bad.push("the folder link");if(!driveOk(L.resume))bad.push("the resume link");
     if(bad.length){msg("These do not look like Google Drive links: "+bad.join(", "));beep(220);return;}
@@ -1263,6 +1357,11 @@ function paintResume(el){
   var ex=$("example");if(ex)ex.onclick=function(){window.open("https://drive.google.com/file/d/1jXRV1iXhukhkTnJOXIgBAtaSOphsC320/view","_blank","noopener");};
   wireOpen(el);wirePrompt(el,k);wirePdf(el,k);
 }
+/* one accordion section: a header with a title and a short status, a body that grows open and closed */
+function accHtml(key,title,meta,body,defOpen){var o=(S.acc&&typeof S.acc[key]==="boolean")?S.acc[key]:!!defOpen;
+  return '<section class="acc'+(o?" open":"")+'" data-acc="'+key+'"><button type="button" class="acch" aria-expanded="'+o+'"><span class="acct">'+title+'</span><span class="accm">'+(meta||"")+'</span><span class="acchev" aria-hidden="true">&#9662;</span></button><div class="accb"><div class="acci"><div class="accp">'+body+"</div></div></div></section>";}
+function openAcc(key){var s=document.querySelector('.acc[data-acc="'+key+'"]');if(s&&!s.classList.contains("open")){s.classList.add("open");var b=s.querySelector(".acch");if(b)b.setAttribute("aria-expanded","true");}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".acch");if(!b)return;var s=b.parentNode,o=!s.classList.contains("open");s.classList.toggle("open",o);b.setAttribute("aria-expanded",o);S.acc=S.acc||{};S.acc[s.getAttribute("data-acc")]=o;save();beep(o?760:440);});
 function toast(t,ms){var d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;d.classList.add("on");clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove("on");},ms||3200);}
 var rWatch=0,rBlur=false;addEventListener("blur",function(){rBlur=true;});
 function copyRes(){var t=RES;if(!t)return;try{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();});}catch(e){}}
@@ -1275,7 +1374,10 @@ function wireOpen(el){el.querySelectorAll("[data-open]").forEach(function(b){b.o
 
 /* ===== slider 2: one workstation. Left: create + block stack. Right: search directory ===== */
 function paintSearch(el){
-  el.innerHTML='<div class="ws"><div class="col"><div id="left"></div><div class="waitz" id="waitz"><div class="colh"><span class="plate">Waiting for Miles</span><span class="mute" id="waitcount"></span></div><div id="wait"></div></div></div><div class="col" id="dirc"><div class="colh"><span class="plate">Complete searches</span><span class="mute" id="dircount"></span>'+rdoneChip()+'</div><div class="savebar" id="savebar" hidden></div><div id="dir"></div></div></div>';
+  var anyAct=S.searches.some(function(s){return ACTIVE[s.status];}),anySent=S.searches.some(function(s){return s.status!=="draft";});
+  el.innerHTML='<div class="accs">'+accHtml("create","Create job search",'<span class="mute" id="createmeta"></span>','<div id="left"></div>',!anySent||!!S.pending)+
+    accHtml("wait","Waiting for Miles",'<span id="waitcount"></span>','<div id="wait"></div>',anyAct)+
+    accHtml("done","Complete searches",'<span id="dircount"></span>','<div class="rdrow">'+rdoneChip()+'</div><div class="savebar" id="savebar" hidden></div><div id="dir"></div>',true)+"</div>";
   paintLeft();paintDir();wireOpen(el);
 }
 function busySearch(){return S.searches.some(function(s){return ACTIVE[s.status];});}
@@ -1301,7 +1403,7 @@ function blocksFor(d){
   if(ready(d)&&d.kinds.length)b.push("done");
   return b;
 }
-function opt(key,val,label,on,big){return '<button class="opt'+(on?" on":"")+(big?" big":"")+'" data-o="'+key+'" data-v="'+esc(val)+'"><span class="tick">'+(on?"âœ“":"")+"</span>"+label+"</button>";}
+function opt(key,val,label,on,big){return '<button class="opt'+(on?" on":"")+(big?" big":"")+'" data-o="'+key+'" data-v="'+esc(val)+'"><span class="tick">'+(on?"✓":"")+"</span>"+label+"</button>";}
 function blkSig(id,d){
   if(id==="mode")return id+d.mode.onsite+d.mode.remote;
   if(id==="place")return id+(d.place?d.place.zip+d.place.city:"");
@@ -1394,8 +1496,8 @@ function wirePlace(b){
 }
 /* --- Done: the stack folds into one search tile --- */
 function modeOf(s){return s.mode.onsite&&s.mode.remote?"both":s.mode.remote?"remote":"onsite";}
-function sTitle(s){if(s.label)return s.label;var a=[];if(s.mode&&s.mode.onsite&&s.place)a.push((s.place.city||"")+(s.place.state?", "+s.place.state:"")+" Â· "+s.miles+" mi");if(s.mode&&s.mode.remote)var nb=(s.boards||[]).length;a.push("Remote Â· "+nb+(nb===1?" board":" boards"));return a.join(" + ")||"Job search";}
-function sSub(s){if(s.id==="earlier")return "Jobs from before the redesign";var a=[];if(s.mode&&s.mode.onsite)a.push((s.lanes||[]).map(siteLabel).join(" and "));if(s.kinds)a.push(s.kinds.slice(0,3).join(", ")+(s.kinds.length>3?" and "+(s.kinds.length-3)+" more":""));a.push((s.total||10)+" jobs");return a.filter(Boolean).join(" Â· ");}
+function sTitle(s){if(s.label)return s.label;var a=[];if(s.mode&&s.mode.onsite&&s.place)a.push((s.place.city||"")+(s.place.state?", "+s.place.state:"")+" · "+s.miles+" mi");if(s.mode&&s.mode.remote){var nb=(s.boards||[]).length;a.push("Remote · "+nb+(nb===1?" board":" boards"));}return a.join(" + ")||"Job search";}
+function sSub(s){if(s.id==="earlier")return "Jobs from before the redesign";var a=[];if(s.mode&&s.mode.onsite)a.push((s.lanes||[]).map(siteLabel).join(" and "));if(s.kinds)a.push(s.kinds.slice(0,3).join(", ")+(s.kinds.length>3?" and "+(s.kinds.length-3)+" more":""));a.push((s.total||10)+" jobs");return a.filter(Boolean).join(" · ");}
 function makeTile(){
   var d=S.draft;if(!ready(d)||!d.kinds.length)return;
   var s={id:"s"+Date.now().toString(36),made:Date.now(),status:"draft",mode:{onsite:d.mode.onsite,remote:d.mode.remote},place:d.place,miles:d.miles,lanes:d.lanes.slice(),boards:d.boards.slice(),kinds:d.kinds.slice(),total:d.total,jobIds:[]};
@@ -1421,7 +1523,7 @@ function loader(box,steps){
     done:function(){box.querySelectorAll(".ldr").forEach(function(r){r.classList.remove("now");r.classList.add("ok");});bar.style.width="100%";},
     fail:function(t){var n=box.querySelector(".ldr.now");if(n){n.classList.remove("now");n.classList.add("bad");if(t)n.querySelector("span").textContent=t;}}};
 }
-function sendSearch(s,fromEl){
+function sendSearch(s,fromEl){openAcc("wait");
   if((S.sent||0)>=2&&!(S.kit&&S.kit.complete)){msg("Nice start. Finish your resume first (Resume slider) before you send more searches.");beep(220);return;}
   if(!S.paired){msg("Connect first. Press Pre-setup at the top right.");setupOpen();return;}
   if(busySearch()){msg("One search at a time. Wait for the one with Miles to come back.");return;}
@@ -1454,10 +1556,10 @@ var STATE_LABEL={waiting:"Waiting for Miles",queued:"Approved, in line",running:
 function stenClass(s){var a=ACTIVE[s.status];return "sten"+(a?" ghost cloudy":"")+(s.status==="running"||s.status==="queued"?" run":"")+(s.status==="done"&&!s.landing?" done":"")+(s.landing?" landing":"")+(s.status==="failed"?" failed":"");}
 function stenHead(s){
   var n=(s.jobIds||[]).length,active=ACTIVE[s.status];
-  var state=s.landing?'<div class="state" data-land>Results arriving</div>':s.status==="done"?'<div class="state ok">'+n+(n===1?" job back":" jobs back")+"</div>":'<div class="state">'+(STATE_LABEL[s.status]||s.status)+(s.sentAt&&active?" Â· sent "+new Date(s.sentAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"")+"</div>";
+  var state=s.landing?'<div class="state" data-land>Results arriving</div>':s.status==="done"?'<div class="state ok">'+n+(n===1?" job back":" jobs back")+"</div>":'<div class="state">'+(STATE_LABEL[s.status]||s.status)+(s.sentAt&&active?" · sent "+new Date(s.sentAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"")+"</div>";
   var extra=s.status==="waiting"||s.status==="queued"?'<button class="tiny" data-cancel="'+s.id+'">Cancel</button>':s.status==="failed"||s.status==="cancelled"?'<button class="tiny go" data-retry="'+s.id+'">Try again</button><button class="tiny" data-drop="'+s.id+'">Remove</button>':"";
   return (active?'<span class="cloud" aria-hidden="true">&#9729;</span>':"")+'<div class="si"><div class="stt">'+esc(sTitle(s))+'</div><div class="ss">'+esc(sSub(s))+"</div>"+state+(s.err&&!active?'<div class="mute" style="font-size:.8rem">'+esc(s.err)+"</div>":"")+'</div><div class="ctl">'+extra+
-    '<button class="arw" data-up="'+s.id+'" aria-label="Previous job">â–²</button><button class="arw" data-dn="'+s.id+'" aria-label="Next job">â–¼</button><button class="blue" data-tog="'+s.id+'"'+(s.status==="done"&&n&&!s.landing?"":" disabled")+' aria-label="Open or close"><span>â–¾</span></button></div>';
+    '<button class="arw" data-up="'+s.id+'" aria-label="Previous job">▲</button><button class="arw" data-dn="'+s.id+'" aria-label="Next job">▼</button><button class="blue" data-tog="'+s.id+'"'+(s.status==="done"&&n&&!s.landing?"":" disabled")+' aria-label="Open or close"><span>▾</span></button></div>';
 }
 function stenSig(s){return [s.status,(s.jobIds||[]).length,s.err||"",!!s.landing,sTitle(s)].join("|");}
 function paintDir(){
@@ -1490,6 +1592,7 @@ function paintDir(){
   }
   lane(W,act,"Nothing waiting. A search you send floats here until Miles approves it.");
   lane(D,fin,"Finished searches show up here, one tile each. Tick the jobs you like and press Save.");
+  if(act.length)openAcc("wait");if(fin.some(function(s){return s.landing||s.fresh;}))openAcc("done");
   paintBar();save();paintArrows();
 }
 function fillJobs(el,s){var l=el.querySelector(".jlist");l.innerHTML=(s.jobIds||[]).map(find).filter(Boolean).map(function(j,i){return jobTile(j,i);}).join("")||'<div class="empty">No jobs in this search.</div>';
@@ -1516,7 +1619,7 @@ function wireSten(el,s){
 }
 function jobTile(j,i){var s=siteOf(j),fav=S.favs.indexOf(j.id)>-1,on=!!SEL[j.id];
   var ctl=fav?'<span class="savedtag">Saved</span>':'<button class="chk'+(on?" on":"")+'" role="checkbox" aria-checked="'+on+'" data-chk="'+j.id+'" aria-label="Select this job to save">'+(on?"&#10003;":"")+"</button>";
-  return '<div class="jt'+(on?" sel":"")+'" data-job="'+j.id+'" style="animation-delay:'+(i*0.14)+'s"><b>'+esc(j.title)+'</b>'+ctl+'<div class="jm">'+(s!=="other"?'<span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+"</span> ":"")+esc(j.employer)+(j.city?" Â· "+esc(j.city):"")+(j.miles?" Â· "+esc(j.miles)+" mi":"")+(j.pay?" Â· "+esc(j.pay):"")+"</div></div>";}
+  return '<div class="jt'+(on?" sel":"")+'" data-job="'+j.id+'" style="animation-delay:'+(i*0.14)+'s"><b>'+esc(j.title)+'</b>'+ctl+'<div class="jm">'+(s!=="other"?'<span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+"</span> ":"")+esc(j.employer)+(j.city?" · "+esc(j.city):"")+(j.miles?" · "+esc(j.miles)+" mi":"")+(j.pay?" · "+esc(j.pay):"")+"</div></div>";}
 function markCur(l,c){Array.prototype.forEach.call(l.querySelectorAll(".jt"),function(t,i){t.classList.toggle("cur",i===c);});}
 function paintArrows(){document.querySelectorAll(".sten.open").forEach(function(st){var l=st.querySelector(".jlist");if(!l)return;var n=l.querySelectorAll(".jt").length,s=sFind(st.getAttribute("data-s")),c=s?s.cursor||0:0;st.querySelector("[data-up]").disabled=c<=0;st.querySelector("[data-dn]").disabled=c>=n-1;});}
 var SEL={},LASTSAVE=[],undoT=0;
@@ -1548,18 +1651,18 @@ function wireJobs(root){
   root.querySelectorAll(".jt[data-job]").forEach(function(t){t.onclick=function(){openJob(t.getAttribute("data-job"),t);};});
 }
 function toggleFav(id){var i=S.favs.indexOf(id),on=i<0;if(on){S.favs.unshift(id);S.meta[id]=S.meta[id]||{v:0,r:"waiting",at:stamp()};}else S.favs.splice(i,1);beep(on?1100:440);save();syncChecks();
-  document.querySelectorAll('[data-star="'+id+'"]').forEach(function(b){b.classList.toggle("on",on);b.textContent=on?"â˜…":"â˜†";b.classList.remove("pop");b.offsetWidth;b.classList.add("pop");});
+  document.querySelectorAll('[data-star="'+id+'"]').forEach(function(b){b.classList.toggle("on",on);b.textContent=on?"★":"☆";b.classList.remove("pop");b.offsetWidth;b.classList.add("pop");});
   if(!on&&S.view==="favs"){var t=document.querySelector('.favgrid .jt[data-job="'+id+'"]');if(t){t.classList.add("gone");setTimeout(function(){var el=$("stage").firstChild;if(el&&S.view==="favs")paintFavs(el);},300);}}}
 
 /* ===== job overlay: the tile grows into the card, the yellow X spins it home ===== */
 var OV={};
 function jobCard(j){var s=siteOf(j),fav=S.favs.indexOf(j.id)>-1,st=STATIONS.filter(function(x){return x.id===s;})[0];
   var fact=function(k,v){return v?"<div><small>"+k+"</small><b>"+esc(v)+"</b></div>":"";};
-  return '<button class="x" id="ovx" aria-label="Close">âœ•</button>'+(s!=="other"?'<span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+"</span>":"")+'<h2>'+esc(j.title)+'</h2><div class="emp">'+esc(j.employer)+"</div>"+
+  return '<button class="x" id="ovx" aria-label="Close">✕</button>'+(s!=="other"?'<span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+"</span>":"")+'<h2>'+esc(j.title)+'</h2><div class="emp">'+esc(j.employer)+"</div>"+
     '<div class="facts">'+fact("Where",j.city)+fact("Distance",j.miles?j.miles+" miles":"")+fact("Pay",j.pay)+fact("Clearance",j.clearance)+fact("Category",j.category)+"</div>"+
     (j.why?'<div class="plate">Why it fits</div><div class="why">'+esc(j.why)+"</div>":"")+
-    (st?'<div class="plate">Apply walkthrough &middot; '+st.name+'</div><ul class="steps">'+st.steps.map(function(x,i){var on=j.done&&j.done[i];return '<li data-step="'+i+'" class="'+(on?"done":"")+'"><span class="box">'+(on?"âœ“":"")+"</span><b>"+esc(x[0])+"</b></li>";}).join("")+"</ul>":"")+
-    '<div class="row">'+(j.url?'<button class="lit" data-open="'+esc(j.url)+'">Open listing</button>':"")+'<button class="go" id="ovfav">'+(fav?"â˜… Saved":"â˜† Save job")+'</button><button id="ovapplied"'+(j.applied?" disabled":"")+'>'+(j.applied?"In applied":"I applied")+"</button></div>";}
+    (st?'<div class="plate">Apply walkthrough &middot; '+st.name+'</div><ul class="steps">'+st.steps.map(function(x,i){var on=j.done&&j.done[i];return '<li data-step="'+i+'" class="'+(on?"done":"")+'"><span class="box">'+(on?"✓":"")+"</span><b>"+esc(x[0])+"</b></li>";}).join("")+"</ul>":"")+
+    '<div class="row">'+(j.url?'<button class="lit" data-open="'+esc(j.url)+'">Open listing</button>':"")+'<button class="go" id="ovfav">'+(fav?"★ Saved":"☆ Save job")+'</button><button id="ovapplied"'+(j.applied?" disabled":"")+'>'+(j.applied?"In applied":"I applied")+"</button></div>";}
 function openJob(id,tile){
   var j=find(id);if(!j)return;var ov=$("ov"),card=ov.querySelector(".card");
   card.innerHTML=jobCard(j);ov.classList.add("show");
@@ -1572,9 +1675,9 @@ function openJob(id,tile){
 function wireCard(j){
   var card=$("ov").querySelector(".card");wireOpen(card);
   $("ovx").onclick=closeJob;$("ov").querySelector(".dim").onclick=closeJob;
-  $("ovfav").onclick=function(){toggleFav(j.id);var fav=S.favs.indexOf(j.id)>-1;$("ovfav").textContent=fav?"â˜… Saved":"â˜† Save job";};
+  $("ovfav").onclick=function(){toggleFav(j.id);var fav=S.favs.indexOf(j.id)>-1;$("ovfav").textContent=fav?"★ Saved":"☆ Save job";};
   $("ovapplied").onclick=function(){j.applied=true;S.tracker.unshift({id:j.id,title:j.title,employer:j.employer,city:j.city,pay:j.pay,url:j.url,site:siteOf(j),parkedAt:stamp(),status:"noreply",called:"not called",callDate:""});S.collected++;beep(1200);save();$("ovapplied").disabled=true;$("ovapplied").textContent="In applied";};
-  card.querySelectorAll("[data-step]").forEach(function(li){li.onclick=function(){var i=+li.getAttribute("data-step");j.done=j.done||[];j.done[i]=!j.done[i];li.classList.toggle("done",!!j.done[i]);li.querySelector(".box").textContent=j.done[i]?"âœ“":"";beep(j.done[i]?880:440);save();};});
+  card.querySelectorAll("[data-step]").forEach(function(li){li.onclick=function(){var i=+li.getAttribute("data-step");j.done=j.done||[];j.done[i]=!j.done[i];li.classList.toggle("done",!!j.done[i]);li.querySelector(".box").textContent=j.done[i]?"✓":"";beep(j.done[i]?880:440);save();};});
 }
 function closeJob(){
   var ov=$("ov"),card=ov.querySelector(".card");if(!OV.id)return;
@@ -1594,19 +1697,19 @@ function saverHtml(){
   var cnt={all:favs.length,fresh:favs.filter(function(j){return !M(j.id).v;}).length,viewed:favs.filter(function(j){return M(j.id).v;}).length,replied:favs.filter(function(j){return M(j.id).r==="replied";}).length,noreply:favs.filter(function(j){return M(j.id).r==="noreply";}).length};
   var chip=function(k,l){return '<button class="tiny '+(S.sf===k?"lit":"")+'" data-sf="'+k+'">'+l+" "+cnt[k]+"</button>";};
   var list=favs.filter(function(j){var m=M(j.id);var ok=S.sf==="all"||(S.sf==="fresh"&&!m.v)||(S.sf==="viewed"&&m.v)||(S.sf==="replied"&&m.r==="replied")||(S.sf==="noreply"&&m.r==="noreply");return ok&&(!q||(j.title+" "+j.employer).toLowerCase().indexOf(q)>-1);});
-  return '<div class="colh"><span class="plate">Saved jobs</span><span class="mute">'+favs.length+' saved</span></div><div class="mute">Jobs you picked in Step 2. Mark each one as you hear back.</div><div class="tchips">'+chip("all","All")+chip("fresh","Not viewed")+chip("viewed","Viewed")+chip("replied","Replied")+chip("noreply","No reply")+'</div>'+
+  return '<div class="mute">Jobs you picked in Step 2. Mark each one as you hear back.</div><div class="tchips">'+chip("all","All")+chip("fresh","Not viewed")+chip("viewed","Viewed")+chip("replied","Replied")+chip("noreply","No reply")+'</div>'+
     (favs.length>3?'<input class="kitin" id="sq" placeholder="Search title or employer" value="'+esc(S.sq||"")+'">':"")+
     (list.length?'<div class="savedlist">'+list.map(function(j){var s=siteOf(j),m=M(j.id),rp=REPLY.filter(function(x){return x[0]===m.r;})[0]||REPLY[0],se=sFind(j.searchId);
-      return '<div class="srow" data-job="'+j.id+'"><div class="sinfo"><span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+'</span> <b>'+esc(j.title)+'</b><div class="mute">'+esc(j.employer)+(j.city?" Â· "+esc(j.city):"")+(se?" Â· "+esc(sTitle(se)):"")+(m.at?" Â· saved "+esc(m.at):"")+'</div></div>'+
+      return '<div class="srow" data-job="'+j.id+'"><div class="sinfo"><span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+'</span> <b>'+esc(j.title)+'</b><div class="mute">'+esc(j.employer)+(j.city?" · "+esc(j.city):"")+(se?" · "+esc(sTitle(se)):"")+(m.at?" · saved "+esc(m.at):"")+'</div></div>'+
         '<div class="pills"><span class="pill '+(m.v?"viewed":"notviewed")+'" data-sv="'+j.id+'" role="button" tabindex="0">'+(m.v?"Viewed":"Not viewed")+'</span><span class="pill '+m.r+'" data-sr="'+j.id+'" role="button" tabindex="0">'+rp[1]+'</span>'+(j.url?'<button class="tiny" data-open="'+esc(j.url)+'">Open</button>':"")+'<button class="tiny hot" data-unsave="'+j.id+'" aria-label="Remove from saved jobs">&#10005;</button></div></div>';}).join("")+"</div>"
     :'<div class="pane"><div class="empty">'+(favs.length?"Nothing matches this filter.":"No saved jobs yet. In Step 2, tick the jobs you like and press Save.")+"</div></div>");
 }
 function paintFavs(el){
-  el.innerHTML='<div id="saver">'+saverHtml()+'</div><div class="pane" style="margin-top:22px" id="tracker">'+trackerHtml()+"</div>";
+  el.innerHTML='<div class="accs">'+accHtml("saved","Saved jobs",'<span id="savedn">'+S.favs.length+" saved</span>",'<div id="saver">'+saverHtml()+"</div>",true)+accHtml("applied","Applied",'<span>'+S.tracker.length+"</span>",'<div id="tracker">'+trackerHtml()+"</div>",S.tracker.length>0)+"</div>";
   wireSaver(el);wireTracker(el);wireOpen(el);
 }
 function wireSaver(el){
-  var redo=function(){var t=$("saver");if(!t)return;t.innerHTML=saverHtml();wireSaver(el);wireOpen(t);save();};
+  var redo=function(){var t=$("saver");if(!t)return;t.innerHTML=saverHtml();wireSaver(el);wireOpen(t);var sn=$("savedn");if(sn)sn.textContent=S.favs.length+" saved";save();};
   el.querySelectorAll("[data-sf]").forEach(function(b){b.onclick=function(){S.sf=b.getAttribute("data-sf");beep(600);redo();};});
   var sq=$("sq");if(sq)sq.oninput=function(){S.sq=sq.value;var p=sq.selectionStart;redo();var n=$("sq");n.focus();n.setSelectionRange(p,p);};
   var act=function(node,fn){node.onclick=function(e){e.stopPropagation();fn();};node.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();fn();}};};
@@ -1620,10 +1723,10 @@ function trackerHtml(){
   var list=T.filter(function(j){var s=siteOf(j);return(S.tf==="all"||S.tf===s||(S.tf==="tocall"&&j.called!=="called"))&&(!q||(j.title+" "+j.employer).toLowerCase().indexOf(q)>-1);});
   var counts={all:T.length,indeed:T.filter(function(j){return siteOf(j)==="indeed";}).length,linkedin:T.filter(function(j){return siteOf(j)==="linkedin";}).length,tocall:T.filter(function(j){return j.called!=="called";}).length};
   var chip=function(k,l){return '<button class="tiny '+(S.tf===k?"lit":"")+'" data-tf="'+k+'">'+l+" "+counts[k]+"</button>";};
-  return '<span class="plate">Applied &middot; '+T.length+'</span><div class="mute">Every job you applied to. Track replies and call backs here.</div><div class="tchips">'+chip("all","All")+chip("indeed","Indeed")+chip("linkedin","LinkedIn")+chip("tocall","To call")+'</div><input class="kitin" id="tq" placeholder="Search title or employer" value="'+esc(S.tq||"")+'"><div id="tlist">'+
+  return '<div class="mute">Every job you applied to. Track replies and call backs here.</div><div class="tchips">'+chip("all","All")+chip("indeed","Indeed")+chip("linkedin","LinkedIn")+chip("tocall","To call")+'</div><input class="kitin" id="tq" placeholder="Search title or employer" value="'+esc(S.tq||"")+'"><div id="tlist">'+
     (list.length?list.map(function(j){var s=siteOf(j),st=STATUS.filter(function(x){return x[0]===j.status;})[0]||STATUS[0];
-      return '<div class="trk"><div><span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+'</span> <b style="color:#fff">'+esc(j.title)+'</b><div class="mute">'+esc(j.employer)+(j.city?" Â· "+esc(j.city):"")+" Â· applied "+esc(j.parkedAt||"--")+"</div></div>"+
-        '<div class="pills"><span class="pill '+st[0]+'" data-cyc="'+j.id+'">'+st[1]+'</span><span class="pill '+(j.called==="called"?"called":"notcalled")+'" data-call="'+j.id+'">'+(j.called==="called"?"Called":"Not called")+'</span><input type="date" data-cdate="'+j.id+'" value="'+esc(j.callDate||"")+'">'+(j.url?'<button class="tiny" data-open="'+esc(j.url)+'">Open</button>':"")+'<button class="tiny hot" data-trm="'+j.id+'">âœ•</button></div></div>';}).join("")
+      return '<div class="trk"><div><span class="badge '+siteClass(s)+'">'+esc(siteLabel(s))+'</span> <b style="color:#fff">'+esc(j.title)+'</b><div class="mute">'+esc(j.employer)+(j.city?" · "+esc(j.city):"")+" · applied "+esc(j.parkedAt||"--")+"</div></div>"+
+        '<div class="pills"><span class="pill '+st[0]+'" data-cyc="'+j.id+'">'+st[1]+'</span><span class="pill '+(j.called==="called"?"called":"notcalled")+'" data-call="'+j.id+'">'+(j.called==="called"?"Called":"Not called")+'</span><input type="date" data-cdate="'+j.id+'" value="'+esc(j.callDate||"")+'">'+(j.url?'<button class="tiny" data-open="'+esc(j.url)+'">Open</button>':"")+'<button class="tiny hot" data-trm="'+j.id+'">✕</button></div></div>';}).join("")
       :'<div class="mute" style="padding:12px 0">'+(T.length?"Nothing matches this filter.":"Open a job and press I applied to add it here.")+"</div>")+"</div>";
 }
 function wireTracker(el){
@@ -1652,7 +1755,7 @@ function paintChecks(){
   var box=$("checks"),L=window.AJS_CHECKS;
   var rows=(L&&L.checks?L.checks:[]).map(function(c){return ckRow(c.name,c.ok,c.note);}).join("")||ckRow("Installer checks",null,"open the widget from the desktop shortcut to run them");
   rows+=ckRow("App relay from this widget",LIVE.relay,LIVE.relayNote)+ckRow("Widget paired to your account",LIVE.paired,LIVE.pairNote)+ckRow("Search computer awake",LIVE.pc,LIVE.pcNote);
-  box.innerHTML='<div class="pane card"><button class="x" id="ckx">âœ•</button><span class="plate">Connection checks</span>'+(L?'<div class="mute">Installer checked at '+esc(L.at)+", widget "+esc(L.version)+"</div>":"")+rows+'<div class="row"><button class="go" id="ckagain">Check again</button><button id="ckdone">Looks good, close</button></div></div>';
+  box.innerHTML='<div class="pane card"><button class="x" id="ckx">✕</button><span class="plate">Connection checks</span>'+(L?'<div class="mute">Installer checked at '+esc(L.at)+", widget "+esc(L.version)+"</div>":"")+rows+'<div class="row"><button class="go" id="ckagain">Check again</button><button id="ckdone">Looks good, close</button></div></div>';
   box.hidden=false;
   var close=function(){box.hidden=true;S.checksSeen=1;save();};
   $("ckx").onclick=close;$("ckdone").onclick=close;$("ckagain").onclick=function(){runLive();};
@@ -1686,7 +1789,7 @@ function setupDone(){var box=$("setup");if(box.hidden)return;$("sMsg").textConte
 $("sCopy").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;
   (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();})
   .then(function(){$("sMsg").textContent="Code copied. Now open the pairing page.";beep(900);});};
-$("sCopyBox").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;var b=$("sCopyBox");var done=function(){b.textContent="Copied âœ“";b.classList.add("ok");beep(900);setTimeout(function(){b.textContent="Copy";b.classList.remove("ok");},1500);};(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(done).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();done();});};
+$("sCopyBox").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;var b=$("sCopyBox");var done=function(){b.textContent="Copied ✓";b.classList.add("ok");beep(900);setTimeout(function(){b.textContent="Copy";b.classList.remove("ok");},1500);};(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(done).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();done();});};
 $("sOpen").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0){$("sMsg").textContent="Getting your code. Try again in a second.";return;}try{if(navigator.clipboard)navigator.clipboard.writeText(c).catch(function(){});}catch(e){}beep(900);$("sWait").hidden=false;$("sCheck").hidden=false;$("sOpen").classList.add("sent");$("sMsg").textContent="";window.open(PAIR_URL,"_blank","noopener");};
 $("sCheck").onclick=function(){var m=$("sMsg");m.textContent="Checking...";
   call("pair-check").then(function(j){if(j.ok&&j.paired){S.paired=j.email;save();setupDone();}else{m.textContent="Not approved yet. It checks on its own.";beep(220);}}).catch(function(){m.textContent="Could not reach the app. Check the internet.";});};
@@ -1743,7 +1846,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.22";
+var WIDGET_VERSION="0.4.23";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
