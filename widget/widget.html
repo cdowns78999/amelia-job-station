@@ -585,7 +585,7 @@ header{align-items:center}
   <div class="codebox"><div class="code" id="sCode">GETTING CODE...</div><button class="copyb" id="sCopyBox" type="button">Copy</button></div>
   <button class="go" id="sCopy" hidden>Copy code</button>
   <div class="codebox urlbox"><div class="code urlname" title="amelia-job-hunt.netlify.app">amelia-job-hunt.netlify.app</div><button class="copyb" id="sOpen" type="button">Open URL</button></div>
-  <div class="swait" id="sWait" hidden><i></i><i></i><i></i><span>Waiting for approval</span></div>
+  <div class="swait" id="sWait" hidden><i></i><i></i><i></i><span>Sending to Miles</span></div>
   <button class="go tiny" id="sCheck" hidden>I paired it</button>
   <div class="msg" id="sMsg"></div>
   <div class="mute"><a href="#" id="sLater">Next</a></div>
@@ -1061,7 +1061,7 @@ current phase is finished and the person has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.33</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.34</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1173,12 +1173,12 @@ function paintTabs(){
   var on=nav.querySelector("button.on"),bar=$("vbar");if(on){bar.style.left=on.offsetLeft+"px";bar.style.width=on.offsetWidth+"px";}
 }
 function setView(v){
-  if(swapping||v===S.view&&$("stage").firstChild)return;
+  if(v===S.view&&$("stage").firstChild&&!swapping)return;
   S.view=v;save();paintTabs();beep(520);
   var stage=$("stage"),old=stage.firstChild;
   if(!old){mountView();return;}
   swapping=true;old.classList.remove("in");old.classList.add("out");
-  setTimeout(function(){mountView();swapping=false;},280);
+  clearTimeout(setView.t);setView.t=setTimeout(function(){try{mountView();}finally{swapping=false;}},280);
 }
 function mountView(){
   var stage=$("stage"),el=document.createElement("div");el.className="view in";
@@ -1363,7 +1363,7 @@ function wireOpen(el){el.querySelectorAll("[data-resopen]").forEach(function(b){
 function paintSearch(el){
   var anyAct=S.searches.some(function(s){return ACTIVE[s.status];}),anySent=S.searches.some(function(s){return s.status!=="draft";});
   el.innerHTML='<div class="accs">'+accHtml("create","Create job search",'<span class="mute" id="createmeta"></span>','<div id="left"></div>',!anySent||!!S.pending)+
-    accHtml("wait","Waiting for Miles",'<span id="waitcount"></span>','<div id="wait"></div>',anyAct)+
+    accHtml("wait","In progress",'<span id="waitcount"></span>','<div id="wait"></div>',anyAct)+
     accHtml("done","Complete searches",'<span id="dircount"></span>','<div class="rdrow">'+rdoneChip()+'</div><div class="savebar" id="savebar" hidden></div><div id="dir"></div>',true)+"</div>";
   paintLeft();paintDir();wireOpen(el);
 }
@@ -1539,7 +1539,7 @@ function sendSearch(s,fromEl){openAcc("wait");
 }
 
 /* ===== right half: search directory. Updated in place, never redrawn, so nothing jumps ===== */
-var STATE_LABEL={waiting:"Waiting for Miles",queued:"Approved, in line",running:"Running now",failed:"Did not finish",cancelled:"Cancelled"};
+var STATE_LABEL={waiting:"Sent, starting soon",queued:"In line",running:"Running now",failed:"Did not finish",cancelled:"Cancelled"};
 function stenClass(s){var a=ACTIVE[s.status];return "sten"+(a?" ghost cloudy":"")+(s.status==="running"||s.status==="queued"?" run":"")+(s.status==="done"&&!s.landing?" done":"")+(s.landing?" landing":"")+(s.status==="failed"?" failed":"");}
 function stenHead(s){
   var n=(s.jobIds||[]).length,active=ACTIVE[s.status];
@@ -1577,7 +1577,7 @@ function paintDir(){
       if(s.open&&s.status==="done"&&!el.classList.contains("open"))openSten(el,s,true);
     });
   }
-  lane(W,act,"Nothing waiting. A search you send floats here until Miles approves it.");
+  lane(W,act,"Nothing waiting. A search you send shows here while it runs.");
   lane(D,fin,"Finished searches show up here, one tile each. Tick the jobs you like and press Save.");
   if(act.length)openAcc("wait");if(fin.some(function(s){return s.landing||s.fresh;}))openAcc("done");
   paintBar();save();paintArrows();
@@ -1833,7 +1833,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.33";
+var WIDGET_VERSION="0.4.34";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
