@@ -2,7 +2,7 @@
 # through Claude Code under the dedicated account, and sends the txt back.
 # Setup: put the relay key (same value as Netlify env RELAY_KEY) in %LOCALAPPDATA%\AmeliaRelay\relay-key.txt.
 # Optional: %LOCALAPPDATA%\AmeliaRelay\claude-config-dir.txt holds the CLAUDE_CONFIG_DIR of the dedicated account.
-param([switch]$Once, [switch]$DryRun, [switch]$Hold, [string]$Base = "https://amelia-job-hunt.netlify.app")
+param([switch]$Once, [switch]$Hold, [switch]$Headless, [string]$Base = "https://amelia-job-hunt.netlify.app")
 
 $ErrorActionPreference = "Stop"
 $Version = "0.1.0"
@@ -33,12 +33,27 @@ function Run-Part($id, $dir, $lane, $r, $total, $deadline) {
   $pf = Join-Path $dir "prompt-$lane.txt"
   Set-Content -Path $pf -Value $prompt -Encoding UTF8
   Say $id "Starting the $lane part."
-  if ($DryRun) {
-    $c = $(if ($lane -eq "remote") { "Remote" } else { "$($r.cities[0])" })
-    Set-Content -Path $out -Encoding UTF8 -Value "JOB SEARCH - dry run - 1 verified live results`n`ntitle:      Dry run $lane job`nemployer:   Test Employer`ncity:       $c`nmiles:      0`npay:        Not listed`nclearance:  n/a`nwhy:        dry run`nurl:        https://example.com/$lane`ncategory:   $($r.kinds[0])`nsite:       $lane`n"
+  if (Test-Path $CfgFile) { $env:CLAUDE_CONFIG_DIR = (Get-Content $CfgFile -Raw).Trim() }
+  if (-not $Headless) {
+    # 2026-11-30 (Chad): the natural way. Open a normal Claude Code window with the search prompt already typed in.
+    # Chad answers the trust / permission questions with "yes" and Claude connects to Chrome like any session.
+    # This listener waits for the results file, then carries on as before.
+    Say $id "Opening Claude for the $lane part. Answer its questions with yes."
+    $go = Join-Path $dir "go-$lane.ps1"
+    Set-Content -Path $go -Encoding UTF8 -Value ("Set-Location '" + $dir + "'`r`n`$host.UI.RawUI.WindowTitle = 'Miles search - $lane'`r`nclaude --chrome --model sonnet (Get-Content '" + $pf + "' -Raw)`r`n")
+    if (Test-Path $out) { Remove-Item $out -Force }
+    $win = Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit", "-File", "`"$go`"") -PassThru
+    # done = the results file exists and has not changed for 20 seconds
+    $last = -1; $same = 0
+    while ($true) {
+      Start-Sleep -Seconds 10
+      if (Test-Path $out) { $len = (Get-Item $out).Length; if ($len -eq $last -and $len -gt 0) { $same++ } else { $same = 0; $last = $len }; if ($same -ge 2) { break } }
+      if ($win.HasExited -and -not (Test-Path $out)) { throw "the Claude window was closed before it wrote results" }
+      if ((Get-Date) -gt $deadline) { throw "the search ran past 40 minutes" }
+    }
+    Say $id "The $lane part wrote its results. You can close that Claude window."
     return $out
   }
-  if (Test-Path $CfgFile) { $env:CLAUDE_CONFIG_DIR = (Get-Content $CfgFile -Raw).Trim() }
   $log = Join-Path $dir "claude-$lane.log"
   $p = Start-Process -FilePath "claude" -ArgumentList @("-p", "--chrome", "--model", "sonnet", "--permission-mode", "acceptEdits", "--max-turns", "120", "--allowedTools", ([char]34 + $Allowed + [char]34)) `
     -RedirectStandardInput $pf -RedirectStandardOutput $log -RedirectStandardError (Join-Path $dir "claude-$lane.err") `
