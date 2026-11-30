@@ -2,7 +2,7 @@
 # Every run: loading screen -> install if missing -> check GitHub for a newer widget -> open the widget window.
 # Touches only %LOCALAPPDATA%\AmeliaJobStation and one Desktop shortcut. No admin, no services, no hidden tasks.
 param([switch]$NoWindow, [switch]$Handoff)
-$LauncherVersion = "1.2.1"
+$LauncherVersion = "1.2.2"
 $ErrorActionPreference = "Stop"
 $Repo = "https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main"
 $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch"
@@ -213,6 +213,12 @@ $resume = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Resume"
 if (-not (Test-Path $resume)) { New-Item -ItemType Directory -Path $resume -Force | Out-Null }
 Add-Type -AssemblyName System.Windows.Forms
 function Note($m) { [System.Windows.Forms.MessageBox]::Show($m, "Amelia Job Search") | Out-Null }
+if ($Link -match '^ameliajobs://open/?\?u=(.+)$') {
+  # 1.2.2: open an https page in the person's DEFAULT browser (the widget lives in a private Chrome profile)
+  $u = [uri]::UnescapeDataString($Matches[1])
+  if ($u -match '^https://[^\s"''<>]+$' -and $u.Length -lt 2000) { Start-Process $u }
+  exit
+}
 if ($Link -match '^ameliajobs://copy/?$') {
   $dl = Join-Path $env:USERPROFILE "Downloads"
   try { $x = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" -ErrorAction Stop)."{374DE290-123F-4565-9164-39C4925E467B}"; if ($x -and (Test-Path $x)) { $dl = $x } } catch {}

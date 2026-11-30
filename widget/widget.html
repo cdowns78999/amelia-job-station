@@ -1101,7 +1101,7 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.26</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.27</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1151,6 +1151,11 @@ if(!S.wid){S.wid=rand(12);S.wkey=rand(24);}
 save();
 
 /* ===== helpers ===== */
+/* openOut (0.4.27): links open in the person's DEFAULT browser through the launcher helper (ameliajobs://open), not the widget's private Chrome profile. Launchers older than 1.2.2 fall back to window.open. */
+function lv(){try{var m=/[?&]l=([0-9.]+)/.exec(location.search);return m?m[1].split(".").map(Number):[0];}catch(e){return [0];}}
+function canOut(){var v=lv();return (v[0]||0)>1||((v[0]||0)===1&&((v[1]||0)>2||((v[1]||0)===2&&(v[2]||0)>=2)));}
+function openOut(u){if(!/^https:\/\//.test(u))return;if(canOut()){var a=document.createElement("a");a.href="ameliajobs://open/?u="+encodeURIComponent(u);document.body.appendChild(a);a.click();a.remove();}else{window.open(u,"_blank","noopener");}}
+
 function $(id){return document.getElementById(id);}
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function stamp(){var d=new Date();return("0"+(d.getMonth()+1)).slice(-2)+"/"+("0"+d.getDate()).slice(-2);}
@@ -1245,8 +1250,8 @@ var RES="";try{var _rm=/[?&]r=([^&]+)/.exec(location.search);if(_rm)RES=decodeUR
 function copyPromptText(cb){var t=$("rprompt").textContent.trim();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(cb).catch(function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();cb();});}
 function wirePrompt(el,k){
   var c=$("copyprompt");if(c)c.onclick=function(){copyPromptText(function(){c.innerHTML="Copied &#10003;";setTimeout(function(){c.textContent="Copy";},1600);});};
-  var og=$("opengem");if(og)og.onclick=function(){var w=null;try{w=window.open("about:blank","_blank");}catch(e){}
-    copyPromptText(function(){toast("Prompt copied",1000);setTimeout(function(){var u="https://gemini.google.com/app";try{if(w&&!w.closed){w.location.href=u;return;}}catch(e){}window.open(u,"_blank","noopener");},950);});};
+  var og=$("opengem");if(og)og.onclick=function(){
+    copyPromptText(function(){toast("Prompt copied",1000);setTimeout(function(){openOut("https://gemini.google.com/app");},700);});};
   var ps=$("pshow");if(ps)ps.onclick=function(e){e.stopPropagation();$("povtext").textContent=$("rprompt").textContent.trim();$("promptov").hidden=false;};
 }
 $("povx").onclick=function(){$("promptov").hidden=true;};
@@ -1355,7 +1360,7 @@ function paintResume(el){
     var missed=KIT.filter(function(x){return x[0]!=="final"&&!k.done[x[0]];});if(missed.length){msg("Tick these steps first: "+missed.map(function(x){return x[1];}).join(", "));beep(220);return;}
     k.done.final=true;k.complete=Date.now();beep(1200);save();paintGoal();paintResume(el);};
   var kr=$("kitreset");if(kr)kr.onclick=function(){S.kit={done:{},links:{}};beep(500);save();paintGoal();paintResume(el);};
-  var ex=$("example");if(ex)ex.onclick=function(){window.open("https://drive.google.com/file/d/1jXRV1iXhukhkTnJOXIgBAtaSOphsC320/view","_blank","noopener");};
+  var ex=$("example");if(ex)ex.onclick=function(){openOut("https://drive.google.com/file/d/1jXRV1iXhukhkTnJOXIgBAtaSOphsC320/view");};
   wireOpen(el);wirePrompt(el,k);wirePdf(el,k);
 }
 /* one accordion section: a header with a title and a short status, a body that grows open and closed */
@@ -1371,7 +1376,7 @@ document.addEventListener("click",function(e){var cp=e.target.closest&&e.target.
   toast(c?"Looking in Downloads for your newest resume PDF. If Chrome asks to open Amelia Job Search, press Open and tick Always allow.":"Opening your Resume folder. If Chrome asks to open Amelia Job Search, press Open and tick Always allow.");
   if(!c&&RES){copyRes();rBlur=false;clearTimeout(rWatch);rWatch=setTimeout(function(){if(!rBlur)toast("Did not open? Your Resume folder is "+RES+" (path copied). Paste it into File Explorer. If it keeps happening, run the newest setup once.",9000);},7000);}
 });
-function wireOpen(el){el.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var u=b.getAttribute("data-open");if(/^https?:\/\//.test(u))window.open(u,"_blank","noopener");};});}
+function wireOpen(el){el.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var u=b.getAttribute("data-open");if(/^https:\/\//.test(u))openOut(u);else if(/^http:\/\//.test(u))window.open(u,"_blank","noopener");};});}
 
 /* ===== slider 2: one workstation. Left: create + block stack. Right: search directory ===== */
 function paintSearch(el){
@@ -1791,7 +1796,7 @@ $("sCopy").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;
   (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();})
   .then(function(){$("sMsg").textContent="Code copied. Now open the pairing page.";beep(900);});};
 $("sCopyBox").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;var b=$("sCopyBox");var done=function(){b.textContent="Copied ✓";b.classList.add("ok");beep(900);setTimeout(function(){b.textContent="Copy";b.classList.remove("ok");},1500);};(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(done).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();done();});};
-$("sOpen").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0){$("sMsg").textContent="Getting your code. Try again in a second.";return;}try{if(navigator.clipboard)navigator.clipboard.writeText(c).catch(function(){});}catch(e){}beep(900);$("sWait").hidden=false;$("sCheck").hidden=false;$("sOpen").classList.add("sent");$("sMsg").textContent="";window.open(PAIR_URL,"_blank","noopener");};
+$("sOpen").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0){$("sMsg").textContent="Getting your code. Try again in a second.";return;}try{if(navigator.clipboard)navigator.clipboard.writeText(c).catch(function(){});}catch(e){}beep(900);$("sWait").hidden=false;$("sCheck").hidden=false;$("sOpen").classList.add("sent");$("sMsg").textContent="";openOut(PAIR_URL);};
 $("sCheck").onclick=function(){var m=$("sMsg");m.textContent="Checking...";
   call("pair-check").then(function(j){if(j.ok&&j.paired){S.paired=j.email;save();setupDone();}else{m.textContent="Not approved yet. It checks on its own.";beep(220);}}).catch(function(){m.textContent="Could not reach the app. Check the internet.";});};
 $("sLater").onclick=function(e){e.preventDefault();$("setup").hidden=true;};
@@ -1847,7 +1852,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.26";
+var WIDGET_VERSION="0.4.27";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
