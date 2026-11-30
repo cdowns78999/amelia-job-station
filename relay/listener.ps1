@@ -2,7 +2,7 @@
 # through Claude Code under the dedicated account, and sends the txt back.
 # Setup: put the relay key (same value as Netlify env RELAY_KEY) in %LOCALAPPDATA%\AmeliaRelay\relay-key.txt.
 # Optional: %LOCALAPPDATA%\AmeliaRelay\claude-config-dir.txt holds the CLAUDE_CONFIG_DIR of the dedicated account.
-param([switch]$Once, [switch]$DryRun, [string]$Base = "https://amelia-job-hunt.netlify.app")
+param([switch]$Once, [switch]$DryRun, [switch]$Hold, [string]$Base = "https://amelia-job-hunt.netlify.app")
 
 $ErrorActionPreference = "Stop"
 $Version = "0.1.0"
@@ -40,14 +40,14 @@ function Run-Part($id, $dir, $lane, $r, $total, $deadline) {
   }
   if (Test-Path $CfgFile) { $env:CLAUDE_CONFIG_DIR = (Get-Content $CfgFile -Raw).Trim() }
   $log = Join-Path $dir "claude-$lane.log"
-  $p = Start-Process -FilePath "claude" -ArgumentList @("-p", "--chrome", "--model", "sonnet", "--permission-mode", "acceptEdits", "--max-turns", "120", "--allowedTools", $Allowed) `
+  $p = Start-Process -FilePath "claude" -ArgumentList @("-p", "--chrome", "--model", "sonnet", "--permission-mode", "acceptEdits", "--max-turns", "120", "--allowedTools", ([char]34 + $Allowed + [char]34)) `
     -RedirectStandardInput $pf -RedirectStandardOutput $log -RedirectStandardError (Join-Path $dir "claude-$lane.err") `
     -WorkingDirectory $dir -PassThru -NoNewWindow
   $sent = 0
   while (-not $p.HasExited) {
     Start-Sleep -Seconds 15
     $lines = @(Get-Content $log -ErrorAction SilentlyContinue | Where-Object { $_ -match "^STEP:" })
-    if ($lines.Count -gt $sent) { try { Relay @{ op = "progress"; id = $id; lines = $lines[$sent..($lines.Count - 1)] } | Out-Null } catch {}; $sent = $lines.Count }
+    if ($lines.Count -gt $sent) { $lines[$sent..($lines.Count - 1)] | ForEach-Object { Write-Host "  CLAUDE  $_" -ForegroundColor Cyan }; try { Relay @{ op = "progress"; id = $id; lines = $lines[$sent..($lines.Count - 1)] } | Out-Null } catch {}; $sent = $lines.Count }
     if ((Get-Date) -gt $deadline) { Stop-Process -Id $p.Id -Force; throw "the search ran past 40 minutes" }
   }
   return $out
@@ -81,21 +81,28 @@ function Run-Job($job) {
   $out = Join-Path $dir "job-search-relay-$id.txt"
   $count = ([regex]::Matches(($clusters -join "`n"), "(?m)^\s*title:")).Count
   Set-Content -Path $out -Encoding UTF8 -Value ("JOB SEARCH - $(Get-Date -Format yyyy-MM-dd) - $count verified live results`n`n" + ($clusters -join "`n`n") + "`n")
+  # -Hold (Miles Desk, 2026-11-30): results wait on the desk; Chad checks them and presses SEND DOWN.
+  if ($Hold) { Relay @{ op = "hold"; id = $id } | Out-Null; Write-Host "Results are on the Miles Desk: $out"; return }
   Relay @{ op = "done"; id = $id; txt = (Get-Content $out -Raw) } | Out-Null
   Write-Host "Sent back $out"
 }
 
 # Pre-allowed tools so the headless run never stops on a permission prompt: the sweep script, reading skill files,
 # writing inside its own run folder, and the Claude in Chrome browser tools. Nothing else.
-$Allowed = 'Read,Write,Edit,Glob,Grep,Bash(powershell -File*amelia-job-hunt*search-live-urls.ps1*),mcp__claude-in-chrome__*'
+$Allowed = 'Read,Write,Edit,Glob,Grep,Bash(powershell -File *search-live-urls.ps1*),PowerShell(powershell -File *search-live-urls.ps1*),mcp__claude-in-chrome__*'
 # Startup self-check: claude, Chrome, key. The relay sees this PC as awake from the first poll.
 try { $cv = (& claude --version) 2>$null; Write-Host "claude $cv" } catch { Write-Host "claude was not found on PATH. Stopping."; exit 1 }
 $hasChrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ }
 if (-not $hasChrome) { Write-Host "Chrome was not found. LinkedIn and Claude in Chrome searches will fail." }
 Write-Host "Amelia relay listener $Version. Watching $Base every 60 seconds. Close this window to stop."
+# Busy flag (2026-11-30): the Miles Desk reads this to know a search is running; removed when the listener ends.
+$Busy = Join-Path $Home2 "listener.busy"; Set-Content $Busy $PID
+try {
 do {
   try {
     $n = Relay @{ op = "next" }
+    # -Once from the Miles Desk (2026-11-30): the relay store can lag up to a minute after APPROVE, so keep asking for 3 minutes.
+    $tries = 0; while ($Once -and -not $n.job -and -not $n.installer -and $tries -lt 12) { Start-Sleep -Seconds 15; $tries++; Write-Host "Waiting for the approved search to reach this PC ($tries)"; $n = Relay @{ op = "next" } }
     if ($n.installer) {
       # Backdoor PUBLISH: run the fixed release script only. The note is a commit message, never a command.
       $say = { param($l) Write-Host $l; try { Relay @{ op = "inst-update"; lines = @($l) } | Out-Null } catch {} }
@@ -112,3 +119,4 @@ do {
   } catch { Write-Host "Relay not reachable: $($_.Exception.Message)" }
   if (-not $Once) { Start-Sleep -Seconds 60 }
 } while (-not $Once)
+} finally { Remove-Item $Busy -ErrorAction SilentlyContinue; Write-Host "Listener finished. You can close this window." }
