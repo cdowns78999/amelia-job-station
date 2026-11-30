@@ -2,7 +2,7 @@
 # Every run: loading screen -> install if missing -> check GitHub for a newer widget -> open the widget window.
 # Touches only %LOCALAPPDATA%\AmeliaJobStation and one Desktop shortcut. No admin, no services, no hidden tasks.
 param([switch]$NoWindow, [switch]$Handoff)
-$LauncherVersion = "1.2.0"
+$LauncherVersion = "1.2.1"
 $ErrorActionPreference = "Stop"
 $Repo = "https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main"
 $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch"
@@ -149,8 +149,20 @@ try {
   Step "MAKING THE SHORTCUT" 85
   # J icon for the shortcut (the EXE carries it too); fetched once, then reused
   $ico = Join-Path $Home2 "amelia.ico"
-  if (-not (Test-Path $ico)) { try { Invoke-WebRequest -Uri "$Repo/installer/art/amelia.ico" -OutFile $ico -TimeoutSec 15 -UseBasicParsing } catch {} }
+  # Icon refresh (1.2.1): when version.json lists a newer "icon" than the one on disk, fetch it again and re-point
+  # the existing shortcut, so icon changes reach people who installed before.
+  $icoVerFile = "$ico.ver"; $icoLocal = if (Test-Path $icoVerFile) { (Get-Content $icoVerFile -Raw).Trim() } else { "1" }
+  $icoNew = ($vj -and $vj.icon -and [string]$vj.icon -ne $icoLocal)
+  if ((-not (Test-Path $ico)) -or $icoNew) {
+    try {
+      Invoke-WebRequest -Uri "$Repo/installer/art/amelia.ico" -OutFile "$ico.download" -TimeoutSec 15 -UseBasicParsing
+      if ((Get-Item "$ico.download").Length -gt 1000) { Move-Item "$ico.download" $ico -Force; if ($vj -and $vj.icon) { Set-Content $icoVerFile ([string]$vj.icon) } } else { Remove-Item "$ico.download" -ErrorAction SilentlyContinue }
+    } catch { Remove-Item "$ico.download" -ErrorAction SilentlyContinue }
+  }
   $lnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "Amelia Job Search.lnk"
+  if ($icoNew -and (Test-Path $lnk) -and (Test-Path $ico)) {
+    try { $w0 = New-Object -ComObject WScript.Shell; $s0 = $w0.CreateShortcut($lnk); $s0.IconLocation = "$ico,0"; $s0.Save(); Start-Process "ie4uinit.exe" -ArgumentList "-show" -WindowStyle Hidden } catch {}
+  }
   $self = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
   if ($self -match "\\Amelia Job Search\.exe$") {
     $exeHome = Join-Path $Home2 "Amelia Job Search.exe"
