@@ -575,7 +575,7 @@ header{align-items:center}
 #pNew .pform input:-webkit-autofill:active{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #1b252d inset!important;box-shadow:0 0 0 1000px #1b252d inset!important;border-radius:12px;transition:background-color 600000s 0s,color 600000s 0s}
 #pNew .pform input:autofill{-webkit-text-fill-color:#fff!important;color:#fff!important;caret-color:#fff}
 .kitin:-webkit-autofill,.kitin:-webkit-autofill:focus{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #0b1b28 inset!important;box-shadow:0 0 0 1000px #0b1b28 inset!important;transition:background-color 600000s 0s,color 600000s 0s}
-</style>
+#gemFocus{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1700ms ease-in-out;z-index:9000;pointer-events:none}#gemFocus.on{pointer-events:auto}.gemLift{position:relative;z-index:9001}.gemPulse{animation:gemPulse 550ms ease-in-out 2}@keyframes gemPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 10px rgba(255,255,255,.55),0 0 28px 8px rgba(255,255,255,.45)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}</style>
 </head>
 <body>
 <script src="checks.js"></script>
@@ -1101,7 +1101,7 @@ current one is finished and the user has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.27</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.28</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1151,6 +1151,17 @@ if(!S.wid){S.wid=rand(12);S.wkey=rand(24);}
 save();
 
 /* ===== helpers ===== */
+/* gemMoment (0.4.28): after Copy, fade to black except Open Gemini, double white pulse at 90%, then open Gemini in the default browser */
+var gemBusy=false;function gemMoment(){if(gemBusy)return;var g=$("opengem");if(!g){return;}gemBusy=true;var url="https://gemini.google.com/app";
+var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm){setTimeout(function(){openOut(url);gemBusy=false;},400);return;}
+var f=$("gemFocus");if(!f){f=document.createElement("div");f.id="gemFocus";document.body.appendChild(f);}
+var timers=[],opened=false;function fire(){if(opened)return;opened=true;openOut(url);timers.push(setTimeout(done,50));}
+function done(){f.style.transition="opacity 600ms ease";f.style.opacity="0";f.classList.remove("on");timers.push(setTimeout(function(){g.classList.remove("gemLift","gemPulse");gemBusy=false;},600));}
+f.onclick=function(){timers.forEach(clearTimeout);timers=[];fire();};
+g.classList.add("gemLift");f.style.transition="";f.classList.add("on");void f.offsetWidth;f.style.opacity="0.92";
+timers.push(setTimeout(function(){g.classList.remove("gemPulse");void g.offsetWidth;g.classList.add("gemPulse");},1530));
+timers.push(setTimeout(fire,2650));}
+
 /* openOut (0.4.27): links open in the person's DEFAULT browser through the launcher helper (ameliajobs://open), not the widget's private Chrome profile. Launchers older than 1.2.2 fall back to window.open. */
 function lv(){try{var m=/[?&]l=([0-9.]+)/.exec(location.search);return m?m[1].split(".").map(Number):[0];}catch(e){return [0];}}
 function canOut(){var v=lv();return (v[0]||0)>1||((v[0]||0)===1&&((v[1]||0)>2||((v[1]||0)===2&&(v[2]||0)>=2)));}
@@ -1249,7 +1260,7 @@ var RES="";try{var _rm=/[?&]r=([^&]+)/.exec(location.search);if(_rm)RES=decodeUR
 /* ===== step 2: prompt boxes ===== */
 function copyPromptText(cb){var t=$("rprompt").textContent.trim();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(cb).catch(function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();cb();});}
 function wirePrompt(el,k){
-  var c=$("copyprompt");if(c)c.onclick=function(){copyPromptText(function(){c.innerHTML="Copied &#10003;";setTimeout(function(){c.textContent="Copy";},1600);});};
+  var c=$("copyprompt");if(c)c.onclick=function(){copyPromptText(function(){c.innerHTML="Copied &#10003;";setTimeout(function(){c.textContent="Copy";},1600);gemMoment();});};
   var og=$("opengem");if(og)og.onclick=function(){
     copyPromptText(function(){toast("Prompt copied",1000);setTimeout(function(){openOut("https://gemini.google.com/app");},700);});};
   var ps=$("pshow");if(ps)ps.onclick=function(e){e.stopPropagation();$("povtext").textContent=$("rprompt").textContent.trim();$("promptov").hidden=false;};
@@ -1852,7 +1863,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.27";
+var WIDGET_VERSION="0.4.28";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
