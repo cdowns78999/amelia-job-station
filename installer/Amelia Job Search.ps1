@@ -2,7 +2,7 @@
 # Every run: loading screen -> install if missing -> check GitHub for a newer widget -> open the widget window.
 # Touches only %LOCALAPPDATA%\AmeliaJobStation and one Desktop shortcut. No admin, no services, no hidden tasks.
 param([switch]$NoWindow, [switch]$Handoff)
-$LauncherVersion = "1.2.2"
+$LauncherVersion = "1.2.3"
 $ErrorActionPreference = "Stop"
 $Repo = "https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main"
 $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch"
@@ -222,15 +222,24 @@ if ($Link -match '^ameliajobs://open/?\?u=(.+)$') {
 if ($Link -match '^ameliajobs://copy/?$') {
   $dl = Join-Path $env:USERPROFILE "Downloads"
   try { $x = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" -ErrorAction Stop)."{374DE290-123F-4565-9164-39C4925E467B}"; if ($x -and (Test-Path $x)) { $dl = $x } } catch {}
-  $since = (Get-Date).AddMinutes(-20)
-  $pdfs = @(Get-ChildItem -Path $dl -Filter *.pdf -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $since -and $_.Length -gt 1000 })
-  if (-not $pdfs.Count) { Note "No PDF was downloaded in the last 20 minutes. Download your resume from Gemini first, then press Run copy again."; exit }
+  # 1.2.3: one-click step 3. The result goes to copy-status.js, which the widget reads (no pop-up).
+  $status = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch\copy-status.js"
+  function Say($ok, $msg, $file) { $o = @{ at = (Get-Date -Format s); ok = $ok; msg = $msg; file = $file } | ConvertTo-Json -Compress; Set-Content -Path $status -Value "window.AJS_COPY = $o;" -Encoding UTF8 }
+  $since = (Get-Date).AddMinutes(-60)
+  # a real PDF only: right size, starts with %PDF, from the last hour
+  $pdfs = @(Get-ChildItem -LiteralPath $dl -Filter *.pdf -File -ErrorAction SilentlyContinue | Where-Object {
+    $_.LastWriteTime -ge $since -and $_.Length -gt 1000 -and $_.Length -lt 50MB -and $(try { $fs = [IO.File]::OpenRead($_.FullName); $b = New-Object byte[] 4; [void]$fs.Read($b, 0, 4); $fs.Close(); ($b -join ",") -eq "37,80,68,70" } catch { $false }) })
+  if (-not $pdfs.Count) { Say $false "No resume PDF in Downloads from the last hour. Download it from Gemini, then press the button again." ""; exit }
   # resume in the name wins, then the newest one
   $pick = $pdfs | Sort-Object @{ Expression = { $_.Name -match 'resume|cv' }; Descending = $true }, @{ Expression = { $_.LastWriteTime }; Descending = $true } | Select-Object -First 1
-  $n = 1; while (Test-Path (Join-Path $resume "Resume copy $n.pdf")) { $n++ }
-  $dest = Join-Path $resume "Resume copy $n.pdf"
+  $hash = (Get-FileHash -LiteralPath $pick.FullName).Hash
+  $same = Get-ChildItem -LiteralPath $resume -Filter *.pdf -File -ErrorAction SilentlyContinue | Where-Object { (Get-FileHash -LiteralPath $_.FullName).Hash -eq $hash } | Select-Object -First 1
+  if ($same) { Say $true "Already in your Resume folder." $same.Name; exit }
+  $base = "Resume " + (Get-Date -Format "yyyy-MM-dd"); $dest = Join-Path $resume "$base.pdf"; $n = 2
+  while (Test-Path $dest) { $dest = Join-Path $resume "$base ($n).pdf"; $n++ }
   Copy-Item -LiteralPath $pick.FullName -Destination $dest
-  Start-Process explorer.exe -ArgumentList "/select,`"$dest`""
+  if ((Get-FileHash -LiteralPath $dest).Hash -ne $hash) { Remove-Item $dest -ErrorAction SilentlyContinue; Say $false "The copy did not match. Press the button again." ""; exit }
+  Say $true "Copied to your Resume folder." (Split-Path $dest -Leaf)
   exit
 }
 Start-Process explorer.exe -ArgumentList "`"$resume`""

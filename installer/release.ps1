@@ -38,6 +38,10 @@ $pack = Join-Path $tmp "Amelia Job Search Setup"
 New-Item -ItemType Directory -Force -Path $pack | Out-Null
 Copy-Item (Join-Path $PSScriptRoot "Amelia Job Search.exe"), (Join-Path $PSScriptRoot "Amelia Job Search.ps1"), (Join-Path $PSScriptRoot "Amelia Job Search (backup).bat") $pack
 Copy-Item (Join-Path $Repo "widget\widget.html"), (Join-Path $Repo "widget\us-places.js"), $vf $pack   # bundled fallback when GitHub is unreachable
+# one-time red X uninstaller, tucked in its own folder (2026-11-30). Missing = release stops.
+$un = Join-Path $PSScriptRoot "uninstall\Uninstall Amelia Job Search.exe"; if (-not (Test-Path $un)) { throw "uninstaller missing: installer\uninstall\Uninstall Amelia Job Search.exe" }
+New-Item -ItemType Directory -Force -Path (Join-Path $pack "uninstall") | Out-Null
+Copy-Item $un, (Join-Path $PSScriptRoot "uninstall\uninstall.ico") (Join-Path $pack "uninstall")
 @("AMELIA JOB SEARCH $new - SETUP", "", "1. Right-click this zip, choose Extract All.", "2. Double-click Amelia Job Search.exe (if Windows warns: More info, then Run anyway).",
   "3. If the exe is blocked, double-click Amelia Job Search (backup).bat instead.", "4. Follow the connection checks, then open the app, press PAIR MY WIDGET, enter your email and the AJS- code, press SEND. Chad approves you.") | Set-Content (Join-Path $pack "README.txt")
 $dist = Join-Path $Repo "dist"; New-Item -ItemType Directory -Force -Path $dist | Out-Null
