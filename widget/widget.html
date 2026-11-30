@@ -575,7 +575,7 @@ header{align-items:center}
 #pNew .pform input:-webkit-autofill:active{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #1b252d inset!important;box-shadow:0 0 0 1000px #1b252d inset!important;border-radius:12px;transition:background-color 600000s 0s,color 600000s 0s}
 #pNew .pform input:autofill{-webkit-text-fill-color:#fff!important;color:#fff!important;caret-color:#fff}
 .kitin:-webkit-autofill,.kitin:-webkit-autofill:focus{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #0b1b28 inset!important;box-shadow:0 0 0 1000px #0b1b28 inset!important;transition:background-color 600000s 0s,color 600000s 0s}
-#gemFocus{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1700ms ease-in-out;z-index:9000;pointer-events:none}#gemFocus.on{pointer-events:auto}.gemLift{position:relative;z-index:9001}.gemPulse{animation:gemPulse 550ms ease-in-out 2}@keyframes gemPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 10px rgba(255,255,255,.55),0 0 28px 8px rgba(255,255,255,.45)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}</style>
+#gemFocus{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1700ms ease-in-out;z-index:9000;pointer-events:none}#gemFocus.on{pointer-events:auto}.gemLift{position:relative;z-index:9001}.gemPulse{animation:gemPulse 550ms ease-in-out 2}@keyframes gemPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 10px rgba(255,255,255,.55),0 0 28px 8px rgba(255,255,255,.45)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}/* 0.4.30: step 7 link boxes glow with a moving rainbow border until they are filled */.kitin[data-link]:placeholder-shown{border:2px solid transparent;background:linear-gradient(#0f141b,#0f141b) padding-box,linear-gradient(90deg,#ff1450,#ff6e00,#ffd700,#14c83c,#00e1ff,#146eff,#9614ff,#ff1450) border-box;background-size:100% 100%,300% 100%;animation:kitRain 3s linear infinite}.kitin[data-link]:placeholder-shown:focus{box-shadow:0 0 14px 2px rgba(255,255,255,.18)}@keyframes kitRain{0%{background-position:0 0,0% 0}100%{background-position:0 0,300% 0}}@media (prefers-reduced-motion:reduce){.kitin[data-link]:placeholder-shown{animation:none}}/* 0.4.30: the auto click is visible: a caption fades in under Open Gemini, then the box presses in like a real click */#gemSay{position:fixed;left:0;right:0;text-align:center;z-index:9002;color:#fff;font-weight:700;letter-spacing:.06em;opacity:0;transition:opacity .4s;pointer-events:none}#gemSay.on{opacity:.95}.gemPress{transform:scale(.94);filter:brightness(1.35);transition:transform .12s ease-in,filter .12s}</style>
 </head>
 <body>
 <script src="checks.js"></script>
@@ -1051,7 +1051,7 @@ current phase is finished and the person has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.29</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.30</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1115,11 +1115,11 @@ var gemBusy=false;function gemMoment(){if(gemBusy)return;var g=$("opengem");if(!
 var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm){setTimeout(function(){openOut(url);gemBusy=false;},400);return;}
 var f=$("gemFocus");if(!f){f=document.createElement("div");f.id="gemFocus";document.body.appendChild(f);}
 var timers=[],opened=false;function fire(){if(opened)return;opened=true;openOut(url);timers.push(setTimeout(done,50));}
-function done(){f.style.transition="opacity 600ms ease";f.style.opacity="0";f.classList.remove("on");timers.push(setTimeout(function(){g.classList.remove("gemLift","gemPulse");gemBusy=false;},600));}
+function done(){var s2=$("gemSay");if(s2){s2.textContent="Gemini is open. Paste the prompt there.";setTimeout(function(){s2.classList.remove("on");},1400);}f.style.transition="opacity 600ms ease";f.style.opacity="0";f.classList.remove("on");timers.push(setTimeout(function(){g.classList.remove("gemLift","gemPulse");gemBusy=false;},600));}
 f.onclick=function(){timers.forEach(clearTimeout);timers=[];fire();};
-g.classList.add("gemLift");f.style.transition="";f.classList.add("on");void f.offsetWidth;f.style.opacity="0.92";
+g.classList.add("gemLift");f.style.transition="";f.classList.add("on");void f.offsetWidth;f.style.opacity="0.92";var say=$("gemSay");if(!say){say=document.createElement("div");say.id="gemSay";document.body.appendChild(say);}var gr=g.getBoundingClientRect();say.style.top=(gr.bottom+14)+"px";say.textContent="Prompt copied. Opening Gemini for you...";timers.push(setTimeout(function(){say.classList.add("on");},900));
 timers.push(setTimeout(function(){g.classList.remove("gemPulse");void g.offsetWidth;g.classList.add("gemPulse");},1530));
-timers.push(setTimeout(fire,2650));}
+timers.push(setTimeout(function(){g.classList.add("gemPress");},2450));timers.push(setTimeout(function(){g.classList.remove("gemPress");},2650));timers.push(setTimeout(fire,2650));}
 
 /* openOut (0.4.27): links open in the person's DEFAULT browser through the launcher helper (ameliajobs://open), not the widget's private Chrome profile. Launchers older than 1.2.2 fall back to window.open. */
 function lv(){try{var m=/[?&]l=([0-9.]+)/.exec(location.search);return m?m[1].split(".").map(Number):[0];}catch(e){return [0];}}
@@ -1303,7 +1303,7 @@ function paintResume(el){
     var openI=(typeof S.kitOpen==="number")?S.kitOpen:cur; /* -1 means every step is closed */
     var nextBtn=function(id,on){return id==="final"?"":'<div class="row stagego"><button class="go" data-next="'+id+'" type="button">'+(on?"Open the next step":"Done, next step")+"</button></div>";};
     var intake='<div class="job" style="margin-top:10px"><p class="mute" style="margin-top:0">Paste your shared Google Drive folder link and the link to your resume PDF inside it.</p>'+
-      '<input class="kitin" data-link="folder" placeholder="Google Drive folder link" value="'+esc(k.links.folder||"")+'"><input class="kitin" data-link="resume" placeholder="Resume PDF link" value="'+esc(k.links.resume||"")+'">'+
+      '<input class="kitin" data-link="folder" placeholder="Paste here: Google Drive folder link" value="'+esc(k.links.folder||"")+'"><input class="kitin" data-link="resume" placeholder="Paste here: Resume PDF link" value="'+esc(k.links.resume||"")+'">'+
       '<div class="row"><button class="go" id="kitfinish">Check and finish</button></div></div>';
     var folderLink='<div class="row" style="margin-top:10px"><a class="flink" href="ameliajobs://resume">Open my Resume folder</a>'+(RES?'<button class="tiny" data-rcopy>Copy path</button>':'')+'</div>'+(RES?'<div class="mute rpath" title="'+esc(RES)+'">'+esc(RES)+'</div>':'');
     var extra=function(id){return id==="pdf"?'<div class="row" style="margin:8px 0 12px"><button class="go" id="pdfone" type="button">Copy my resume from Downloads</button></div><div class="mute" id="pdfonemsg" style="margin-bottom:10px"></div><div class="drop" id="pdfdrop" tabindex="0"><div class="dtitle">Drop your resume PDF here</div><div class="dsub" id="pdfsub">or click to pick it</div><div class="dbar" hidden><i></i></div><input type="file" id="pdfin" accept="application/pdf,.pdf" hidden></div>':id==="drive"?driveIn(k):id==="upload"?driveOut(k)+folderLink:id==="folder"?folderLink:id==="p1"?'<div class="pboxes"><div class="pbox"><div class="pname">Resume prompt</div><button class="pdots" id="pshow" type="button" title="See the full prompt" aria-label="See the full prompt">&hellip;</button><button class="tiny go" id="copyprompt" type="button">Copy</button></div><div class="pbox"><div class="pname pink">gemini.google.com</div><button class="tiny lit" id="opengem" type="button">Open Gemini</button></div></div>':id==="final"?intake:"";};
@@ -1822,7 +1822,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.29";
+var WIDGET_VERSION="0.4.30";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
