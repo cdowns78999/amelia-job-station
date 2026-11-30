@@ -575,7 +575,7 @@ header{align-items:center}
 #pNew .pform input:-webkit-autofill:active{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #1b252d inset!important;box-shadow:0 0 0 1000px #1b252d inset!important;border-radius:12px;transition:background-color 600000s 0s,color 600000s 0s}
 #pNew .pform input:autofill{-webkit-text-fill-color:#fff!important;color:#fff!important;caret-color:#fff}
 .kitin:-webkit-autofill,.kitin:-webkit-autofill:focus{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #0b1b28 inset!important;box-shadow:0 0 0 1000px #0b1b28 inset!important;transition:background-color 600000s 0s,color 600000s 0s}
-#gemFocus{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1700ms ease-in-out;z-index:9000;pointer-events:none}#gemFocus.on{pointer-events:auto}.gemLift{position:relative;z-index:9001}.gemPulse{animation:gemPulse 550ms ease-in-out 2}@keyframes gemPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 10px rgba(255,255,255,.55),0 0 28px 8px rgba(255,255,255,.45)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}/* 0.4.30: step 7 link boxes glow with a moving rainbow border until they are filled */.kitin[data-link]:placeholder-shown{border:2px solid transparent;background:linear-gradient(#0f141b,#0f141b) padding-box,linear-gradient(90deg,#ff1450,#ff6e00,#ffd700,#14c83c,#00e1ff,#146eff,#9614ff,#ff1450) border-box;background-size:100% 100%,300% 100%;animation:kitRain 3s linear infinite}.kitin[data-link]:placeholder-shown:focus{box-shadow:0 0 14px 2px rgba(255,255,255,.18)}@keyframes kitRain{0%{background-position:0 0,0% 0}100%{background-position:0 0,300% 0}}@media (prefers-reduced-motion:reduce){.kitin[data-link]:placeholder-shown{animation:none}}/* 0.4.30: the auto click is visible: a caption fades in under Open Gemini, then the box presses in like a real click */#gemSay{position:fixed;left:0;right:0;text-align:center;z-index:9002;color:#fff;font-weight:700;letter-spacing:.06em;opacity:0;transition:opacity .4s;pointer-events:none}#gemSay.on{opacity:.95}.gemPress{transform:scale(.94);filter:brightness(1.35);transition:transform .12s ease-in,filter .12s}</style>
+#gemFocus{position:fixed;left:0;top:0;width:0;height:0;border-radius:14px;background:transparent;box-shadow:0 0 0 200vmax rgba(0,0,0,.92);opacity:0;transition:opacity 1700ms ease-in-out;z-index:9000;pointer-events:none}.gemLift{position:relative;z-index:9001}.gemPulse{animation:gemPulse 550ms ease-in-out 2}@keyframes gemPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 12px rgba(255,255,255,.85),0 0 46px 16px rgba(255,255,255,.75)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}/* 0.4.30: step 7 link boxes glow with a moving rainbow border until they are filled */.kitin[data-link]:placeholder-shown{border:2px solid transparent;background:linear-gradient(#0f141b,#0f141b) padding-box,linear-gradient(90deg,#ff1450,#ff6e00,#ffd700,#14c83c,#00e1ff,#146eff,#9614ff,#ff1450) border-box;background-size:100% 100%,300% 100%;animation:kitRain 3s linear infinite}.kitin[data-link]:placeholder-shown:focus{box-shadow:0 0 14px 2px rgba(255,255,255,.18)}@keyframes kitRain{0%{background-position:0 0,0% 0}100%{background-position:0 0,300% 0}}@media (prefers-reduced-motion:reduce){.kitin[data-link]:placeholder-shown{animation:none}}/* 0.4.30: the auto click is visible: a caption fades in under Open Gemini, then the box presses in like a real click */#gemSay{position:fixed;left:0;right:0;text-align:center;z-index:9002;color:#fff;font-weight:700;letter-spacing:.06em;opacity:0;transition:opacity .4s;pointer-events:none}#gemSay.on{opacity:.95}.gemPress{transform:scale(.94);filter:brightness(1.35);transition:transform .12s ease-in,filter .12s}</style>
 </head>
 <body>
 <script src="checks.js"></script>
@@ -1051,7 +1051,7 @@ current phase is finished and the person has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.30</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.31</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1114,17 +1114,18 @@ function wirePdfOne(el,k){var b=el.querySelector("#pdfone"),m=el.querySelector("
 var gemBusy=false;function gemMoment(){if(gemBusy)return;var g=$("opengem");if(!g){return;}gemBusy=true;var url="https://gemini.google.com/app";
 var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm){setTimeout(function(){openOut(url);gemBusy=false;},400);return;}
 var f=$("gemFocus");if(!f){f=document.createElement("div");f.id="gemFocus";document.body.appendChild(f);}
-var timers=[],opened=false;function fire(){if(opened)return;opened=true;openOut(url);timers.push(setTimeout(done,50));}
-function done(){var s2=$("gemSay");if(s2){s2.textContent="Gemini is open. Paste the prompt there.";setTimeout(function(){s2.classList.remove("on");},1400);}f.style.transition="opacity 600ms ease";f.style.opacity="0";f.classList.remove("on");timers.push(setTimeout(function(){g.classList.remove("gemLift","gemPulse");gemBusy=false;},600));}
-f.onclick=function(){timers.forEach(clearTimeout);timers=[];fire();};
-g.classList.add("gemLift");f.style.transition="";f.classList.add("on");void f.offsetWidth;f.style.opacity="0.92";var say=$("gemSay");if(!say){say=document.createElement("div");say.id="gemSay";document.body.appendChild(say);}var gr=g.getBoundingClientRect();say.style.top=(gr.bottom+14)+"px";say.textContent="Prompt copied. Opening Gemini for you...";timers.push(setTimeout(function(){say.classList.add("on");},900));
+var timers=[],opened=false;function fire(){if(opened)return;opened=true;openOut(url,{snap:"right",paste:true});timers.push(setTimeout(done,50));}
+function done(){var s2=$("gemSay");if(s2){s2.textContent=canSnap()?"Gemini is open on the right. Check the prompt, then press Enter.":"Gemini is open. Paste the prompt there.";setTimeout(function(){s2.classList.remove("on");},1400);}f.style.transition="opacity 600ms ease";f.style.opacity="0";timers.push(setTimeout(function(){g.classList.remove("gemLift","gemPulse");gemBusy=false;},600));}
+
+g.classList.add("gemLift");var r0=g.getBoundingClientRect(),pad=6;f.style.left=(r0.left-pad)+"px";f.style.top=(r0.top-pad)+"px";f.style.width=(r0.width+pad*2)+"px";f.style.height=(r0.height+pad*2)+"px";f.style.transition="";void f.offsetWidth;f.style.opacity="1";var say=$("gemSay");if(!say){say=document.createElement("div");say.id="gemSay";document.body.appendChild(say);}var gr=g.getBoundingClientRect();say.style.top=(gr.bottom+14)+"px";say.textContent=canSnap()?"Prompt copied. Opening Gemini and pasting it for you...":"Prompt copied. Opening Gemini for you...";timers.push(setTimeout(function(){say.classList.add("on");},900));
 timers.push(setTimeout(function(){g.classList.remove("gemPulse");void g.offsetWidth;g.classList.add("gemPulse");},1530));
 timers.push(setTimeout(function(){g.classList.add("gemPress");},2450));timers.push(setTimeout(function(){g.classList.remove("gemPress");},2650));timers.push(setTimeout(fire,2650));}
 
 /* openOut (0.4.27): links open in the person's DEFAULT browser through the launcher helper (ameliajobs://open), not the widget's private Chrome profile. Launchers older than 1.2.2 fall back to window.open. */
 function lv(){try{var m=/[?&]l=([0-9.]+)/.exec(location.search);return m?m[1].split(".").map(Number):[0];}catch(e){return [0];}}
 function canOut(){var v=lv();return (v[0]||0)>1||((v[0]||0)===1&&((v[1]||0)>2||((v[1]||0)===2&&(v[2]||0)>=2)));}
-function openOut(u){if(!/^https:\/\//.test(u))return;if(canOut()){var a=document.createElement("a");a.href="ameliajobs://open/?u="+encodeURIComponent(u);document.body.appendChild(a);a.click();a.remove();}else{window.open(u,"_blank","noopener");}}
+function canSnap(){var v=lv();return (v[0]||0)>1||((v[0]||0)===1&&((v[1]||0)>2||((v[1]||0)===2&&(v[2]||0)>=4)));}
+function openOut(u,o){if(!/^https:\/\//.test(u))return;o=o||{};if(canOut()){var a=document.createElement("a");a.href="ameliajobs://open/?u="+encodeURIComponent(u)+(canSnap()&&o.snap?"&snap="+o.snap+(o.paste?"&paste=1":""):"");document.body.appendChild(a);a.click();a.remove();}else{window.open(u,"_blank","noopener");}}
 
 function $(id){return document.getElementById(id);}
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -1221,7 +1222,7 @@ function copyPromptText(cb){var t=$("rprompt").textContent.trim();(navigator.cli
 function wirePrompt(el,k){
   var c=$("copyprompt");if(c)c.onclick=function(){copyPromptText(function(){c.innerHTML="Copied &#10003;";setTimeout(function(){c.textContent="Copy";},1600);gemMoment();});};
   var og=$("opengem");if(og)og.onclick=function(){
-    copyPromptText(function(){toast("Prompt copied",1000);setTimeout(function(){openOut("https://gemini.google.com/app");},700);});};
+    copyPromptText(function(){toast("Prompt copied",1000);setTimeout(function(){openOut("https://gemini.google.com/app",{snap:"right",paste:true});},700);});};
   var ps=$("pshow");if(ps)ps.onclick=function(e){e.stopPropagation();$("povtext").textContent=$("rprompt").textContent.trim();$("promptov").hidden=false;};
 }
 $("povx").onclick=function(){$("promptov").hidden=true;};
@@ -1275,7 +1276,7 @@ function rdoneUrl(){var k=S.kit||{};return (k.links&&(k.links.resume||k.links.fo
 function rdoneChip(){var k=S.kit;if(!(k&&k.complete))return"";return '<button class="rdchip" data-open="'+esc(rdoneUrl())+'" title="Open your resume on Google Drive">&#10003; Resume done</button>';}
 function drvShort(u){return String(u||"").replace(/^https?:\/\//,"");}
 function driveIn(k){var v=k.links.folder||"";return '<div class="drvtop"><div class="drvurl"><div class="drvname2">drive.google.com</div><button class="tiny go" data-open="https://drive.google.com" type="button">Open URL</button></div><div class="drvanim" aria-hidden="true"><div class="dnew"><span class="dplus">+</span><span>New</span></div><div class="dmenu"><div class="dm1"><i class="dfold"></i>New folder</div><div class="dm2">File upload</div><div class="dm3">Folder upload</div></div><div class="dfolder"><i></i><span>Resume</span><b>&#10003;</b></div><div class="dcur"><svg viewBox="0 0 14 14" width="14" height="14"><path d="M1 1 L1 11 L4 8.5 L6 13 L8 12 L6 7.5 L10 7.5 Z" fill="#fff" stroke="#000" stroke-width=".8"/></svg></div></div></div><div class="drvin"><input class="kitin" data-link="folder" placeholder="Paste your Drive folder link" value="'+esc(v)+'"><span class="drvok'+(driveOk(v)?" on":"")+'">&#10003;</span></div>';}
-function driveOut(k){var v=k.links.folder||"",ok=driveOk(v);return '<div class="drvout'+(ok?"":" none")+'"><div class="drvname" data-drvname>'+esc(drvShort(v))+'</div><button class="tiny go" data-drvopen data-open="'+esc(v)+'">Open folder</button></div><div class="mute" data-drvhint'+(ok?" hidden":"")+'>Paste your folder link in step 4 first.</div>';}
+function driveOut(k){var v=k.links.folder||"",ok=driveOk(v);return '<div class="drvout'+(ok?"":" none")+'"><div class="drvname" data-drvname>'+esc(drvShort(v))+'</div><button class="tiny go" data-drvopen data-snap="right" data-open="'+esc(v)+'">Open folder</button></div><div class="drvout"><div class="drvname">Resume folder</div><button class="tiny go" data-resopen type="button">Open folder</button></div><div class="mute" data-drvhint'+(ok?" hidden":"")+'>Paste your folder link in step 4 first.</div>';}
 function drvRefresh(el,k){var v=k.links.folder||"",ok=driveOk(v);
   el.querySelectorAll(".drvok").forEach(function(s){s.classList.toggle("on",ok);});
   el.querySelectorAll(".drvout").forEach(function(d){d.classList.toggle("none",!ok);d.querySelector("[data-drvname]").textContent=drvShort(v);d.querySelector("[data-drvopen]").setAttribute("data-open",v);});
@@ -1306,7 +1307,7 @@ function paintResume(el){
       '<input class="kitin" data-link="folder" placeholder="Paste here: Google Drive folder link" value="'+esc(k.links.folder||"")+'"><input class="kitin" data-link="resume" placeholder="Paste here: Resume PDF link" value="'+esc(k.links.resume||"")+'">'+
       '<div class="row"><button class="go" id="kitfinish">Check and finish</button></div></div>';
     var folderLink='<div class="row" style="margin-top:10px"><a class="flink" href="ameliajobs://resume">Open my Resume folder</a>'+(RES?'<button class="tiny" data-rcopy>Copy path</button>':'')+'</div>'+(RES?'<div class="mute rpath" title="'+esc(RES)+'">'+esc(RES)+'</div>':'');
-    var extra=function(id){return id==="pdf"?'<div class="row" style="margin:8px 0 12px"><button class="go" id="pdfone" type="button">Copy my resume from Downloads</button></div><div class="mute" id="pdfonemsg" style="margin-bottom:10px"></div><div class="drop" id="pdfdrop" tabindex="0"><div class="dtitle">Drop your resume PDF here</div><div class="dsub" id="pdfsub">or click to pick it</div><div class="dbar" hidden><i></i></div><input type="file" id="pdfin" accept="application/pdf,.pdf" hidden></div>':id==="drive"?driveIn(k):id==="upload"?driveOut(k)+folderLink:id==="folder"?folderLink:id==="p1"?'<div class="pboxes"><div class="pbox"><div class="pname">Resume prompt</div><button class="pdots" id="pshow" type="button" title="See the full prompt" aria-label="See the full prompt">&hellip;</button><button class="tiny go" id="copyprompt" type="button">Copy</button></div><div class="pbox"><div class="pname pink">gemini.google.com</div><button class="tiny lit" id="opengem" type="button">Open Gemini</button></div></div>':id==="final"?intake:"";};
+    var extra=function(id){return id==="pdf"?'<div class="row" style="margin:8px 0 12px"><button class="go" id="pdfone" type="button">Copy my resume from Downloads</button></div><div class="mute" id="pdfonemsg" style="margin-bottom:10px"></div><div class="drop" id="pdfdrop" tabindex="0"><div class="dtitle">Drop your resume PDF here</div><div class="dsub" id="pdfsub">or click to pick it</div><div class="dbar" hidden><i></i></div><input type="file" id="pdfin" accept="application/pdf,.pdf" hidden></div>':id==="drive"?driveIn(k):id==="upload"?driveOut(k):id==="folder"?folderLink:id==="p1"?'<div class="pboxes"><div class="pbox"><div class="pname">Resume prompt</div><button class="pdots" id="pshow" type="button" title="See the full prompt" aria-label="See the full prompt">&hellip;</button><button class="tiny go" id="copyprompt" type="button">Copy</button></div><div class="pbox"><div class="pname pink">gemini.google.com</div><button class="tiny lit" id="opengem" type="button">Open Gemini</button></div></div>':id==="final"?intake:"";};
     h='<div class="pane cut kit acc"><div class="kith"><span class="kithead">Time to build your resume</span><span class="kitbtns"><button class="tiny" id="example" type="button">See an example</button></span></div>'+
       '<div class="kitbar"><div style="width:'+Math.round(n/KIT.length*100)+'%"></div></div>'+
       '<ul class="steps kitsteps">'+KIT.map(function(x,i){var on=k.done[x[0]],st=(i===openI?"now ":"")+(on?"done":"later");
@@ -1346,7 +1347,7 @@ document.addEventListener("click",function(e){var cp=e.target.closest&&e.target.
   toast(c?"Looking in Downloads for your newest resume PDF. If Chrome asks to open Amelia Job Search, press Open and tick Always allow.":"Opening your Resume folder. If Chrome asks to open Amelia Job Search, press Open and tick Always allow.");
   if(!c&&RES){copyRes();rBlur=false;clearTimeout(rWatch);rWatch=setTimeout(function(){if(!rBlur)toast("Did not open? Your Resume folder is "+RES+" (path copied). Paste it into File Explorer. If it keeps happening, run the newest setup once.",9000);},7000);}
 });
-function wireOpen(el){el.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var u=b.getAttribute("data-open");if(/^https:\/\//.test(u))openOut(u);else if(/^http:\/\//.test(u))window.open(u,"_blank","noopener");};});}
+function wireOpen(el){el.querySelectorAll("[data-resopen]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var a=document.createElement("a");a.href=canSnap()?"ameliajobs://resume?snap=left":"ameliajobs://resume";document.body.appendChild(a);a.click();a.remove();};});el.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var u=b.getAttribute("data-open");if(/^https:\/\//.test(u))openOut(u,{snap:b.getAttribute("data-snap")||""});else if(/^http:\/\//.test(u))window.open(u,"_blank","noopener");};});}
 
 /* ===== slider 2: one workstation. Left: create + block stack. Right: search directory ===== */
 function paintSearch(el){
@@ -1822,7 +1823,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.30";
+var WIDGET_VERSION="0.4.31";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */

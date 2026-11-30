@@ -2,7 +2,7 @@
 # Every run: loading screen -> install if missing -> check GitHub for a newer widget -> open the widget window.
 # Touches only %LOCALAPPDATA%\AmeliaJobStation and one Desktop shortcut. No admin, no services, no hidden tasks.
 param([switch]$NoWindow, [switch]$Handoff)
-$LauncherVersion = "1.2.3"
+$LauncherVersion = "1.2.4"
 $ErrorActionPreference = "Stop"
 $Repo = "https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main"
 $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch"
@@ -213,10 +213,72 @@ $resume = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Resume"
 if (-not (Test-Path $resume)) { New-Item -ItemType Directory -Path $resume -Force | Out-Null }
 Add-Type -AssemblyName System.Windows.Forms
 function Note($m) { [System.Windows.Forms.MessageBox]::Show($m, "Amelia Job Search") | Out-Null }
-if ($Link -match '^ameliajobs://open/?\?u=(.+)$') {
+# 1.2.4: snap a window to the left or right half of its monitor (fixed job, current user only)
+Add-Type -Namespace AJS -Name Win -MemberDefinition @"
+[DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hgt, bool r);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+"@
+function Win-Title([IntPtr]$h) { $sb = New-Object System.Text.StringBuilder 512; [void][AJS.Win]::GetWindowText($h, $sb, 512); $sb.ToString() }
+function Wait-BrowserFront([string]$pname, [IntPtr]$before, [int]$secs = 10) {
+  # the browser window that just opened comes to the front; take it once its process is the browser
+  $end = (Get-Date).AddSeconds($secs)
+  while ((Get-Date) -lt $end) {
+    $h = [AJS.Win]::GetForegroundWindow(); $id = [uint32]0; [void][AJS.Win]::GetWindowThreadProcessId($h, [ref]$id)
+    $pr = Get-Process -Id $id -ErrorAction SilentlyContinue
+    if ($pr -and $pr.ProcessName -eq $pname -and $h -ne $before -and (Win-Title $h)) { return $h }
+    Start-Sleep -Milliseconds 300
+  }
+  return [IntPtr]::Zero
+}
+function Snap-Handle([IntPtr]$h, [string]$side) {
+  if ($h -eq [IntPtr]::Zero) { return $false }
+  $wa = [System.Windows.Forms.Screen]::FromHandle($h).WorkingArea; $half = [int]($wa.Width / 2)
+  [void][AJS.Win]::ShowWindow($h, 9); $x = if ($side -eq "left") { $wa.Left } else { $wa.Left + $half }
+  [void][AJS.Win]::MoveWindow($h, $x, $wa.Top, $half, $wa.Height, $true); [void][AJS.Win]::SetForegroundWindow($h); return $true
+}
+if ($Link -match '^ameliajobs://open/?\?u=([^&]+)(.*)$') {
   # 1.2.2: open an https page in the person's DEFAULT browser (the widget lives in a private Chrome profile)
-  $u = [uri]::UnescapeDataString($Matches[1])
-  if ($u -match '^https://[^\s"''<>]+$' -and $u.Length -lt 2000) { Start-Process $u }
+  # 1.2.4: &snap=right puts that browser window on the right half; &paste=1 (gemini.google.com only) pastes the copied prompt once, never presses Enter
+  $u = [uri]::UnescapeDataString($Matches[1]); $extra = $Matches[2]
+  if (-not ($u -match '^https://[^\s"''<>]+$' -and $u.Length -lt 2000)) { exit }
+  $snap = if ($extra -match '(^|&)snap=(left|right)') { $Matches[2] } else { "" }
+  $paste = ($extra -match '(^|&)paste=1') -and ($u -match '^https://gemini\.google\.com/')
+  if (-not $snap) { Start-Process $u; exit }
+  $prog = ""; try { $prog = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice" -ErrorAction Stop).ProgId } catch {}
+  $map = @{ "ChromeHTML" = @("chrome", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe");
+            "MSEdgeHTM" = @("msedge", "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe");
+            "BraveHTML" = @("brave", "$env:ProgramFiles\BraveSoftware\Brave-Browser\Application\brave.exe", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\Application\brave.exe") }
+  $key = $map.Keys | Where-Object { $prog -like "$_*" } | Select-Object -First 1
+  $t0 = Get-Date; $before = [AJS.Win]::GetForegroundWindow()
+  if ($key) {
+    $exe = $map[$key][1..3] | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    if ($exe) { Start-Process $exe -ArgumentList @("--new-window", $u) } else { Start-Process $u }
+    $pname = $map[$key][0]
+  } elseif ($prog -like "Firefox*") { Start-Process $u; $pname = "firefox" } else { Start-Process $u; exit }
+  $h = Wait-BrowserFront $pname $before
+  [void](Snap-Handle $h $snap)
+  if ($paste -and $h -ne [IntPtr]::Zero) {
+    $end = (Get-Date).AddSeconds(12); while ((Get-Date) -lt $end -and (Win-Title $h) -notmatch 'Gemini') { Start-Sleep -Milliseconds 500 }
+    Start-Sleep -Milliseconds 1800
+    [void][AJS.Win]::SetForegroundWindow($h); Start-Sleep -Milliseconds 250
+    if ([AJS.Win]::GetForegroundWindow() -eq $h -and (Win-Title $h) -match 'Gemini') { [System.Windows.Forms.SendKeys]::SendWait("^v") }
+  }
+  exit
+}
+if ($Link -match '^ameliajobs://resume/?\?snap=(left|right)$') {
+  # 1.2.4: open the Resume folder and snap that Explorer window
+  $side = $Matches[1]; $sh = New-Object -ComObject Shell.Application
+  Start-Process explorer.exe -ArgumentList "`"$resume`""
+  $end = (Get-Date).AddSeconds(8); $hw = [IntPtr]::Zero
+  while ((Get-Date) -lt $end -and $hw -eq [IntPtr]::Zero) {
+    Start-Sleep -Milliseconds 400
+    foreach ($w in @($sh.Windows())) { try { if ($w.Document.Folder.Self.Path -eq $resume) { $hw = [IntPtr]$w.HWND } } catch {} }
+  }
+  [void](Snap-Handle $hw $side)
   exit
 }
 if ($Link -match '^ameliajobs://copy/?$') {
