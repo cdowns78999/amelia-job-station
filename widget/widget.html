@@ -108,11 +108,11 @@ nav#views button:hover{color:#fff}
 #goal .gdots i{width:26px;height:4px;border-radius:4px;background:var(--hair2);transition:background .4s}
 #goal .gdots i.d{background:var(--ok)}#goal .gdots i.c{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
 #goal .chev{color:var(--dim);transition:transform .45s var(--glide)}
-#goal.open .chev{transform:rotate(180deg)}
+#goal .gt.open .chev{transform:rotate(180deg)}
 #goal .gbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--panel),opacity .4s;opacity:0}
-#goal.open .gbody{grid-template-rows:1fr;opacity:1}
+#goal .gt.open .gbody{grid-template-rows:1fr;opacity:1}
 #goal .gbody>div{overflow:hidden}
-#goal .ginner{padding:2px 16px 16px}
+#goal .gt.locked{opacity:.45}#goal .gt.locked .gbar{cursor:not-allowed}#goal .glock{color:var(--dim);font-size:.8rem;white-space:nowrap}#goal .gt.gdone .gbar{padding:6px 16px}#goal .gt.gdone .gnum{font-size:1rem;color:var(--ok)}#goal .gt.gdone .gnow{color:var(--dim)}#goal .gt.gdone .ginner{padding:0 6px 6px}#goal .gt.gdone .grow{display:block;padding:0;border:0}#goal .gt.gdone .grow>.gn{display:none}#goal .gt.gdone .gx{font-size:0}#goal .gt.gdone .gnest{font-size:1rem}#goal .gnest .view{margin-top:6px}#stage.nested{min-height:0}#goal .gt+.gt{border-top:1px solid var(--hair2)}#goal .ginner{padding:2px 16px 16px}
 .grow{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--hair2);color:var(--dim)}
 .grow .gn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hair);font-weight:700;font-size:.8rem}
 .grow.c{color:#fff}.grow.c .gn{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(56,232,255,.5)}
@@ -170,6 +170,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .stile{margin-top:12px;border:1px solid var(--cyan);border-radius:16px;padding:16px 18px;background:var(--plate);animation:blkIn .55s var(--block) both}
 .stile .t{font-family:var(--hd);font-size:1.3rem;color:#fff;letter-spacing:.02em}
 .pairbox{margin-top:12px}
+.pload{margin:14px 0 6px}.pbar{height:6px;border-radius:999px;background:var(--hair2);border:1px solid var(--hair);overflow:hidden}.pbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--deep),var(--cyan));box-shadow:0 0 12px var(--ring);transition:width .6s var(--glide),background .4s}
+.ppct{text-align:right;font-family:var(--mono);font-size:11px;color:var(--dim);margin:6px 0 10px}.psteps div{font-family:var(--rd);font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text);padding:5px 0;opacity:.3;transition:opacity .4s var(--glide),color .4s}.psteps div.on{opacity:1}.psteps div.ok{color:var(--cyan)}.psteps div.ok::before{content:"✓  "}.psteps b{font-family:var(--mono);color:var(--cyan);letter-spacing:.12em}
+.psteps div.paired{color:var(--ok);font-weight:700;text-shadow:0 0 10px rgba(62,207,106,.85),0 0 22px rgba(62,207,106,.45);animation:pglow 1.6s ease-in-out infinite}
+.pload.paired .pbar i{background:var(--ok);box-shadow:0 0 12px rgba(62,207,106,.8)}.pload.paired .ppct{color:var(--ok)}
+@keyframes pglow{0%,100%{text-shadow:0 0 8px rgba(62,207,106,.7)}50%{text-shadow:0 0 18px rgba(62,207,106,1),0 0 30px rgba(62,207,106,.5)}}
 
 /* right half: search directory */
 .sten{position:relative;border-radius:16px;margin-bottom:12px;background:var(--tile);border:1px solid var(--hair);transition:border-color .4s,background .6s}
@@ -582,7 +587,8 @@ header{align-items:center}
 <div id="checks" hidden></div>
 <div id="setup" hidden><div class="pane card">
   <div class="shead"><h2 class="stitle">Pre-setup</h2><div class="semail" id="sEmail"></div></div>
-  <div class="codebox"><div class="code" id="sCode">GETTING CODE...</div><button class="copyb" id="sCopyBox" type="button">Copy</button></div>
+  <div class="pload"><div class="pbar"><i id="pFill"></i></div><div class="ppct" id="pPct">0%</div><div class="psteps" id="pSteps"></div></div>
+  <div class="codebox" hidden><div class="code" id="sCode">GETTING CODE...</div><button class="copyb" id="sCopyBox" type="button">Copy</button></div>
   <button class="go" id="sCopy" hidden>Copy code</button>
   <div class="codebox urlbox"><div class="code urlname" title="amelia-job-hunt.netlify.app">amelia-job-hunt.netlify.app</div><button class="copyb" id="sOpen" type="button">Open URL</button></div>
   <div class="swait" id="sWait" hidden><i></i><i></i><i></i><span>Sending to Miles</span></div>
@@ -1061,7 +1067,7 @@ current phase is finished and the person has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.35</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.36</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1195,20 +1201,21 @@ var GOALS=[
   ["Search for jobs with Claude",function(){return S.searches.some(function(s){return s.status==="done"&&s.id!=="earlier"&&(s.jobIds||[]).length;});}],
   ["Reach out no-fail cycle, then catalog your work",function(){return !!S.goal4;}]];
 function paintGoal(){
-  var g=$("goal"),done=GOALS.map(function(x){return x[1]();});var OWN={resume:[0,1],search:[2],favs:[3]}[S.view]||[0,1];var cur=-1;OWN.some(function(i){if(!done[i]){cur=i;return true;}});var shown=cur<0?OWN[OWN.length-1]:cur;
+  var nv=document.querySelector("#goal .view");if(nv)$("stage").appendChild(nv);$("stage").classList.remove("nested");var g=$("goal"),done=GOALS.map(function(x){return x[1]();});var OWN={resume:[0,1],search:[2],favs:[3]}[S.view]||[0,1];var cur=-1;OWN.some(function(i){if(!done[i]){cur=i;return true;}});var shown=cur<0?OWN[OWN.length-1]:cur;
   var n=shown+1,now=cur<0?GOALS[shown][0]+": done":GOALS[cur][0];
-  var detail="";
-  if(cur===0)detail='<div class="mute">Open the Resume slider and work the Resume Kit. This ticks itself when the kit is complete.</div><div class="row"><button class="go tiny" data-goview="resume">Open Resume</button></div>';
-  if(cur===1){var p=S.pre,box=function(k,label,help){return '<li data-pre="'+k+'" class="'+(p[k]?"done":"")+'"><span class="box">'+(p[k]?"✓":"")+"</span><div><b>"+label+'</b><div class="mute">'+help+"</div></div></li>";};
+  function detFor(c){var detail="";
+  if(c===0)detail='<div class="mute">Open the Resume slider and work the Resume Kit. This ticks itself when the kit is complete.</div><div class="row"><button class="go tiny" data-goview="resume">Open Resume</button></div>';
+  if(c===1){var p=S.pre,box=function(k,label,help){return '<li data-pre="'+k+'" class="'+(p[k]?"done":"")+'"><span class="box">'+(p[k]?"✓":"")+"</span><div><b>"+label+'</b><div class="mute">'+help+"</div></div></li>";};
     detail='<ul class="steps">'+box("acc","Create your LinkedIn and Indeed accounts","Free sign up at linkedin.com and indeed.com with the same email.")+box("li","Upload your resume to LinkedIn","Me, View profile, Add profile section, or Resume in Job seeker settings.")+box("ind","Upload your resume to Indeed","Profile, Resume, Upload resume (First-Last-Resume.pdf).")+box("fin","Finish every piece on each site","Headline, photo, experience, skills, location and job preferences.")+"</ul>"+
       '<input class="kitin" id="liurl" placeholder="LinkedIn profile link, like https://www.linkedin.com/in/your-name" value="'+esc(p.liUrl)+'"><input class="kitin" id="indurl" placeholder="Indeed resume or profile link" value="'+esc(p.indUrl)+'"><div class="row"><button class="go tiny" id="presave">Save my links</button></div>';}
-  if(cur===2)detail='<div class="mute">Open Job search, press Create job search for Miles, and send your first search.</div><div class="row"><button class="go tiny" data-goview="search">Open Job search</button></div>';
-  if(cur===3)detail='<div class="mute">Reach out to every job you applied to, call back twice a week, and log each reply in Saved jobs.</div><div class="row"><button class="go tiny" id="g4">Mark this goal done</button></div>';
-  var rows=GOALS.map(function(x,i){if(OWN.indexOf(i)<0)return "";var cls=done[i]?"d":i===cur?"c":"";return '<div class="grow '+cls+'"><span class="gn">'+(done[i]?"✓":i+1)+'</span><div class="gx">'+esc(x[0])+(i===cur?'<div class="gdetail">'+detail+"</div>":"")+"</div></div>";}).join("");
-  g.innerHTML='<div class="gbar"><span class="gnum">GOAL '+n+' OF 4</span><span class="gnow">'+esc(now)+'</span><span class="gdots">'+done.map(function(d,i){return OWN.indexOf(i)<0?"":"<i class=\""+(d?"d":i===cur?"c":"")+"\"></i>";}).join("")+'</span><span class="chev">▾</span></div><div class="gbody"><div><div class="ginner">'+rows+"</div></div></div>";
-  g.querySelector(".gbar").onclick=function(){g.classList.toggle("open");S.goalOpen=g.classList.contains("open");save();};
-  g.classList.toggle("open",!!S.goalOpen);
-  g.querySelectorAll("[data-goview]").forEach(function(b){b.onclick=function(){setView(b.getAttribute("data-goview"));};});
+  if(c===2)detail='<div class="mute">Open Job search, press Create job search for Miles, and send your first search.</div><div class="row"><button class="go tiny" data-goview="search">Open Job search</button></div>';
+  if(c===3)detail='<div class="mute">Reach out to every job you applied to, call back twice a week, and log each reply in Saved jobs.</div><div class="row"><button class="go tiny" id="g4">Mark this goal done</button></div>';
+  return detail;}
+  S.gOpen=S.gOpen||{};
+  g.innerHTML=OWN.map(function(i){var st=done[i]?"d":i===cur?"c":"";var lock=i!==OWN[0]&&!done[OWN[0]];if(lock)return "";return '<div class="gt'+(lock?" locked":((i===cur&&S.gOpen[i]!==false)||(!done[i]&&S.gOpen[i])||(done[i]&&S.gOpen["d"+i])?" open":"")+(done[i]?" gdone":""))+'" data-gi="'+i+'"><div class="gbar"><span class="gnum">GOAL '+(i+1)+' OF 4</span><span class="gnow">'+esc(GOALS[i][0])+(done[i]?" ✓":"")+'</span><span class="gdots"><i class="'+st+'"></i></span>'+(lock?'<span class="glock">Finish goal '+(OWN[0]+1)+' first</span>':'<span class="chev">▾</span>')+'</div><div class="gbody"><div><div class="ginner"><div class="grow '+st+'"><span class="gn">'+(done[i]?"✓":i+1)+'</span><div class="gx">'+esc(GOALS[i][0])+'<div class="gdetail">'+(done[i]?'<div class="gnest" data-nest="'+i+'"></div>':detFor(i))+'</div></div></div></div></div></div></div>';}).join("");
+  g.querySelectorAll(".gt").forEach(function(t){t.querySelector(".gbar").onclick=function(){if(t.classList.contains("locked")){beep(220);return;}t.classList.toggle("open");var gi=t.getAttribute("data-gi");S.gOpen[(t.classList.contains("gdone")?"d":"")+gi]=t.classList.contains("open");save();};});
+  if(S.view==="resume"&&done[0]){var slot=g.querySelector('[data-nest="0"]'),sv=$("stage").firstElementChild;if(slot&&sv){slot.appendChild(sv);$("stage").classList.add("nested");}}
+  g.querySelectorAll("[data-goview]").forEach(function(b){if(b.getAttribute("data-goview")===S.view){var rw=b.closest(".row");if(rw)rw.remove();return;}b.onclick=function(){setView(b.getAttribute("data-goview"));};});
   g.querySelectorAll("[data-pre]").forEach(function(li){li.onclick=function(){var k=li.getAttribute("data-pre");keepLinks();S.pre[k]=!S.pre[k];beep(S.pre[k]?880:440);save();paintGoal();};});
   var ps=$("presave");if(ps)ps.onclick=function(){keepLinks();var bad=[];if(!liOk(S.pre.liUrl)){bad.push("a LinkedIn link that starts https://www.linkedin.com/in/");$("liurl").classList.add("bad");}if(!indOk(S.pre.indUrl)){bad.push("an Indeed link on indeed.com");$("indurl").classList.add("bad");}
     save();if(bad.length){beep(220);return;}beep(1200);paintGoal();};
@@ -1519,7 +1526,7 @@ function sendSearch(s,fromEl){openAcc("wait");
   L.step(0);
   wait(450).then(function(){
     if(!p.kinds.length||(p.mode!=="remote"&&!p.zip)||(p.mode!=="onsite"&&!p.boards.length))throw new Error("Something is missing. Press Edit and check each block.");
-    L.step(1);return Promise.all([call("w-request",p),wait(500)]);
+    L.step(1);var tryReq=function(n){return call("w-request",JSON.parse(JSON.stringify(p))).then(function(j){if(j&&!j.ok&&/widget not known/.test(j.error||"")&&n<4)return wait(4000).then(function(){return tryReq(n+1);});return j;});};return Promise.all([tryReq(0),wait(500)]);
   }).then(function(r){reply=r[0];if(!reply.ok)throw new Error(reply.error||"That did not send.");
     L.step(2);return wait(420);
   }).then(function(){var j=reply;
@@ -1767,11 +1774,28 @@ $("acctOut").onclick=function(e){e.preventDefault();logout();};
 acctPaint();
 function setupOpen(){
   var box=$("setup");box.hidden=false;
+  ["sCopy","sWait","sCheck"].forEach(function(id){$(id).hidden=true;});var ub=document.querySelector("#setup .urlbox");if(ub)ub.hidden=true;
+  var steps=["Opening Amelia Job Search","Going to the widget button","Pasting your code in now","Checking with Miles","You've been paired"],at=[0,22,48,74,100];
+  var sb=$("pSteps");sb.innerHTML=steps.map(function(s,i){return "<div data-i='"+i+"'>"+s+"</div>";}).join("");
+  var setP=function(i){$("pFill").style.width=at[i]+"%";$("pPct").textContent=at[i]+"%";[].forEach.call(sb.children,function(d,k){d.classList.toggle("on",k<=i);d.classList.toggle("ok",k<i||(i===4&&k===4));d.classList.toggle("paired",i===4&&k===4);});document.querySelector("#setup .pload").classList.toggle("paired",i===4);};
+  if(S.paired){setP(4);setTimeout(function(){setupDone();},600);return;}
+  var i=0,vBusy=false,vTries=0;setP(0);S.code="";S.err="";S.pairOK=false;$("sMsg").textContent="";
+  sha(S.wkey).then(function(h){return call("pair-start",{keyHash:h,email:S.email||""});}).then(function(j){if(j.ok){S.code=j.code;S.pairOK=true;}else S.err=j.error||"Could not connect.";save();}).catch(function(){S.err="Could not reach the app. Check the internet.";});
+  var t=setInterval(function(){if(box.hidden){clearInterval(t);return;}
+    if(S.err){clearInterval(t);$("sMsg").textContent=S.err+" Press Pre-setup to try again.";beep(220);return;}
+    if(i===2&&/^AJS-/.test(S.code||""))sb.children[2].innerHTML="Pasting your code in now  <b>"+S.code+"</b>";
+    // strict: "You've been paired" only after the relay confirms this widget's own key with pair-check
+    if(i===3&&S.pairOK&&!S.paired&&!vBusy){vBusy=true;vTries++;call("pair-check").then(function(v){if(v&&v.ok&&v.paired){S.paired=v.email;save();}}).catch(function(){}).then(function(){vBusy=false;});
+      if(vTries>40){clearInterval(t);$("sMsg").textContent="Could not confirm the pairing yet. Press Pre-setup to try again.";beep(220);return;}}
+    if(i<3||(i===3&&S.paired)){i++;setP(i);beep(600+i*120);}
+    if(i===4){clearInterval(t);save();setTimeout(setupDone,700);}
+  },900);
+  return;
   if(!S.code||S.code.indexOf("AJS-")!==0||Date.now()-(S.codeAt||0)>9*60*1000||(S.email&&!S.askTried))pairStart();
   var paint=function(){$("sCode").textContent=S.code||"GETTING CODE...";$("sEmail").textContent=S.email?S.email+"  \u2713":"";var fb=!S.asked&&/^AJS-/.test(S.code||"");var cb=document.querySelector("#setup .codebox"),ub=document.querySelector("#setup .urlbox");if(cb)cb.hidden=!fb;if(ub)ub.hidden=!fb;if(S.asked){$("sWait").hidden=false;$("sCheck").hidden=false;$("sMsg").textContent="Sent to Chad. This connects by itself once he approves you.";}else if(!fb){$("sMsg").textContent=S.err?S.err:"Getting ready...";}else if($("sMsg").textContent==="Getting ready..."){$("sMsg").textContent="";}};paint();
   var t=setInterval(function(){if(box.hidden){clearInterval(t);return;}paint();if(S.paired){clearInterval(t);setupDone();}},1000);
 }
-function setupDone(){var box=$("setup");if(box.hidden)return;$("sMsg").textContent="Connected. Welcome aboard.";beep(1200);
+function setupDone(){var box=$("setup");if(box.hidden)return;$("sMsg").textContent="You've been paired. Welcome aboard.";beep(1200);
   setTimeout(function(){box.hidden=true;connPaint();if(S.view==="search")paintLeft();},900);}
 $("sCopy").onclick=function(){var c=S.code||"";if(c.indexOf("AJS-")!==0)return;
   (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).catch(function(){var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();})
@@ -1833,7 +1857,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.35";
+var WIDGET_VERSION="0.4.36";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */

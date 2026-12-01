@@ -2,7 +2,7 @@
 # Every run: loading screen -> install if missing -> check GitHub for a newer widget -> open the widget window.
 # Touches only %LOCALAPPDATA%\AmeliaJobStation and one Desktop shortcut. No admin, no services, no hidden tasks.
 param([switch]$NoWindow, [switch]$Handoff)
-$LauncherVersion = "1.2.4"
+$LauncherVersion = "1.2.5"
 $ErrorActionPreference = "Stop"
 $Repo = "https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main"
 $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch"
@@ -312,6 +312,14 @@ Start-Process explorer.exe -ArgumentList "`"$resume`""
     Set-ItemProperty -Path $cls -Name "URL Protocol" -Value ""
     Set-ItemProperty -Path "$cls\shell\open\command" -Name "(default)" -Value ("`"$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$helper`" `"%1`"")
   } catch {}
+  # Search computer (Chad's PC only, 2026-12-01): when this PC holds the relay key, make sure the Amelia Listener task is running.
+  # Other people's PCs have no key file, so this does nothing there. ASCII only (PowerShell 5.1).
+  $relayKey = Join-Path $env:LOCALAPPDATA "AmeliaRelayelay-key.txt"
+  if (Test-Path $relayKey) {
+    $lt = Get-ScheduledTask -TaskName "Amelia Listener" -ErrorAction SilentlyContinue
+    if ($lt -and $lt.State -ne "Running") { try { Start-ScheduledTask -TaskName "Amelia Listener" -ErrorAction Stop } catch {} ; Start-Sleep -Milliseconds 800; $lt = Get-ScheduledTask -TaskName "Amelia Listener" -ErrorAction SilentlyContinue }
+    $checks += Chk "Search computer listener" ([bool]($lt -and $lt.State -eq "Running")) $(if ($lt -and $lt.State -eq "Running") { "on, picks up approved searches" } elseif ($lt) { "could not start the Amelia Listener task" } else { "Amelia Listener task not set up" })
+  }
   $checks += Chk "Open Resume folder link" (Test-Path "HKCU:\Software\Classes\ameliajobs\shell\open\command") "the widget's Open my Resume folder link"
   $json = @{ at = (Get-Date -Format s); version = $(if (Test-Path $VerFile) { (Get-Content $VerFile -Raw | ConvertFrom-Json).widget } else { "0.0.0" }); checks = $checks } | ConvertTo-Json -Depth 4 -Compress
   Set-Content -Path (Join-Path $Home2 "checks.js") -Value "window.AJS_CHECKS = $json;" -Encoding UTF8
