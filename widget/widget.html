@@ -1061,7 +1061,7 @@ current phase is finished and the person has said so.
 </script>
 <div id="app">
   <header>
-    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.34</span><small id="upd">checking for update</small></div></div>
+    <div class="brand"><h1 title="Amelia Job Search">AJS</h1><div class="ver"><span id="ver">v0.4.35</span><small id="upd">checking for update</small></div></div>
     <div class="hright">
       
       <div id="acct"><button class="tiny" id="presetupbtn">Pre-setup</button><span id="acctConn" hidden title="Paired and connected"><b>CONNECTED</b></span><span id="acctMail"></span><a href="#" id="acctOut">Logout</a></div>
@@ -1181,8 +1181,8 @@ function setView(v){
   clearTimeout(setView.t);setView.t=setTimeout(function(){try{mountView();}finally{swapping=false;}},280);
 }
 function mountView(){
-  var stage=$("stage"),el=document.createElement("div");el.className="view in";
-  stage.innerHTML="";stage.appendChild(el);
+  var stage=$("stage"),el=document.createElement("div");el.className="view in";el.addEventListener("animationend",function(){el.classList.remove("in");});setTimeout(function(){el.classList.remove("in");},900);
+  stage.innerHTML="";stage.appendChild(el);setTimeout(paintGoal,0);
   if(S.view==="resume")paintResume(el);else if(S.view==="favs")paintFavs(el);else paintSearch(el);
 }
 function refresh(){var el=$("stage").firstChild;if(!el)return mountView();el.classList.remove("in");if(S.view==="resume")paintResume(el);else if(S.view==="favs")paintFavs(el);else paintSearch(el);}
@@ -1195,8 +1195,8 @@ var GOALS=[
   ["Search for jobs with Claude",function(){return S.searches.some(function(s){return s.status==="done"&&s.id!=="earlier"&&(s.jobIds||[]).length;});}],
   ["Reach out no-fail cycle, then catalog your work",function(){return !!S.goal4;}]];
 function paintGoal(){
-  var g=$("goal"),done=GOALS.map(function(x){return x[1]();}),cur=done.indexOf(false);
-  var n=cur<0?4:cur+1,now=cur<0?"Every goal is done. Keep the cycle going.":GOALS[cur][0];
+  var g=$("goal"),done=GOALS.map(function(x){return x[1]();});var OWN={resume:[0,1],search:[2],favs:[3]}[S.view]||[0,1];var cur=-1;OWN.some(function(i){if(!done[i]){cur=i;return true;}});var shown=cur<0?OWN[OWN.length-1]:cur;
+  var n=shown+1,now=cur<0?GOALS[shown][0]+": done":GOALS[cur][0];
   var detail="";
   if(cur===0)detail='<div class="mute">Open the Resume slider and work the Resume Kit. This ticks itself when the kit is complete.</div><div class="row"><button class="go tiny" data-goview="resume">Open Resume</button></div>';
   if(cur===1){var p=S.pre,box=function(k,label,help){return '<li data-pre="'+k+'" class="'+(p[k]?"done":"")+'"><span class="box">'+(p[k]?"✓":"")+"</span><div><b>"+label+'</b><div class="mute">'+help+"</div></div></li>";};
@@ -1204,8 +1204,8 @@ function paintGoal(){
       '<input class="kitin" id="liurl" placeholder="LinkedIn profile link, like https://www.linkedin.com/in/your-name" value="'+esc(p.liUrl)+'"><input class="kitin" id="indurl" placeholder="Indeed resume or profile link" value="'+esc(p.indUrl)+'"><div class="row"><button class="go tiny" id="presave">Save my links</button></div>';}
   if(cur===2)detail='<div class="mute">Open Job search, press Create job search for Miles, and send your first search.</div><div class="row"><button class="go tiny" data-goview="search">Open Job search</button></div>';
   if(cur===3)detail='<div class="mute">Reach out to every job you applied to, call back twice a week, and log each reply in Saved jobs.</div><div class="row"><button class="go tiny" id="g4">Mark this goal done</button></div>';
-  var rows=GOALS.map(function(x,i){var cls=done[i]?"d":i===cur?"c":"";return '<div class="grow '+cls+'"><span class="gn">'+(done[i]?"✓":i+1)+'</span><div class="gx">'+esc(x[0])+(i===cur?'<div class="gdetail">'+detail+"</div>":"")+"</div></div>";}).join("");
-  g.innerHTML='<div class="gbar"><span class="gnum">GOAL '+n+' OF 4</span><span class="gnow">'+esc(now)+'</span><span class="gdots">'+done.map(function(d,i){return "<i class=\""+(d?"d":i===cur?"c":"")+"\"></i>";}).join("")+'</span><span class="chev">▾</span></div><div class="gbody"><div><div class="ginner">'+rows+"</div></div></div>";
+  var rows=GOALS.map(function(x,i){if(OWN.indexOf(i)<0)return "";var cls=done[i]?"d":i===cur?"c":"";return '<div class="grow '+cls+'"><span class="gn">'+(done[i]?"✓":i+1)+'</span><div class="gx">'+esc(x[0])+(i===cur?'<div class="gdetail">'+detail+"</div>":"")+"</div></div>";}).join("");
+  g.innerHTML='<div class="gbar"><span class="gnum">GOAL '+n+' OF 4</span><span class="gnow">'+esc(now)+'</span><span class="gdots">'+done.map(function(d,i){return OWN.indexOf(i)<0?"":"<i class=\""+(d?"d":i===cur?"c":"")+"\"></i>";}).join("")+'</span><span class="chev">▾</span></div><div class="gbody"><div><div class="ginner">'+rows+"</div></div></div>";
   g.querySelector(".gbar").onclick=function(){g.classList.toggle("open");S.goalOpen=g.classList.contains("open");save();};
   g.classList.toggle("open",!!S.goalOpen);
   g.querySelectorAll("[data-goview]").forEach(function(b){b.onclick=function(){setView(b.getAttribute("data-goview"));};});
@@ -1833,7 +1833,7 @@ function startGlow(){
 }
 
 /* ===== version plate ===== */
-var WIDGET_VERSION="0.4.34";
+var WIDGET_VERSION="0.4.35";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
