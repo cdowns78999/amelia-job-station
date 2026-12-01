@@ -2,7 +2,7 @@
 # Every run: loading screen -> install if missing -> check GitHub for a newer widget -> open the widget window.
 # Touches only %LOCALAPPDATA%\AmeliaJobStation and one Desktop shortcut. No admin, no services, no hidden tasks.
 param([switch]$NoWindow, [switch]$Handoff)
-$LauncherVersion = "1.2.5"
+$LauncherVersion = "1.2.6"
 $ErrorActionPreference = "Stop"
 $Repo = "https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main"
 $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaJobSearch"
@@ -314,7 +314,7 @@ Start-Process explorer.exe -ArgumentList "`"$resume`""
   } catch {}
   # Search computer (Chad's PC only, 2026-12-01): when this PC holds the relay key, make sure the Amelia Listener task is running.
   # Other people's PCs have no key file, so this does nothing there. ASCII only (PowerShell 5.1).
-  $relayKey = Join-Path $env:LOCALAPPDATA "AmeliaRelayelay-key.txt"
+  $relayKey = Join-Path (Join-Path $env:LOCALAPPDATA "AmeliaRelay") "relay-key.txt"
   if (Test-Path $relayKey) {
     $lt = Get-ScheduledTask -TaskName "Amelia Listener" -ErrorAction SilentlyContinue
     if ($lt -and $lt.State -ne "Running") { try { Start-ScheduledTask -TaskName "Amelia Listener" -ErrorAction Stop } catch {} ; Start-Sleep -Milliseconds 800; $lt = Get-ScheduledTask -TaskName "Amelia Listener" -ErrorAction SilentlyContinue }
