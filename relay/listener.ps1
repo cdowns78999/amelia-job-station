@@ -2,7 +2,7 @@
 # through Claude Code under the dedicated account, and sends the txt back.
 # Setup: put the relay key (same value as Netlify env RELAY_KEY) in %LOCALAPPDATA%\AmeliaRelay\relay-key.txt.
 # Optional: %LOCALAPPDATA%\AmeliaRelay\claude-config-dir.txt holds the CLAUDE_CONFIG_DIR of the dedicated account.
-param([switch]$Once, [switch]$Hold, [switch]$Headless, [string]$Base = "https://amelia-job-hunt.netlify.app")
+param([switch]$Once, [switch]$Hold, [switch]$Headless, [switch]$TestsOnly, [string]$Base = "https://amelia-job-hunt.netlify.app")
 
 $ErrorActionPreference = "Stop"
 $Version = "0.1.0"
@@ -111,13 +111,40 @@ $hasChrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:
 if (-not $hasChrome) { Write-Host "Chrome was not found. LinkedIn and Claude in Chrome searches will fail." }
 Write-Host "Amelia relay listener $Version. Watching $Base every 60 seconds. Close this window to stop."
 # Busy flag (2026-11-30): the Miles Desk reads this to know a search is running; removed when the listener ends.
+# Test email adder (Chad, 2026-12-10): after Chad approves a test email, Claude in Chrome adds it on the
+# Google console audience page. The email is checked by a strict pattern and passed as data in a fixed prompt.
+function Run-Chrome($template, $email, $tag) {
+  $tpl = Get-Content (Join-Path $PSScriptRoot $template) -Raw
+  $dir = Join-Path $Home2 "testusers"; New-Item -ItemType Directory -Force $dir | Out-Null
+  $pf = Join-Path $dir "$tag-prompt.txt"; Set-Content -Path $pf -Encoding UTF8 -Value ($tpl.Replace("{EMAIL}", $email))
+  $log = Join-Path $dir "$tag.log"
+  $p = Start-Process -FilePath "claude" -ArgumentList @("-p", "--chrome", "--model", "sonnet", "--max-turns", "40", "--allowedTools", ([char]34 + "mcp__claude-in-chrome__*" + [char]34)) `
+    -RedirectStandardInput $pf -RedirectStandardOutput $log -RedirectStandardError (Join-Path $dir "$tag.err") -NoNewWindow -PassThru
+  if (-not $p.WaitForExit(15 * 60 * 1000)) { try { $p.Kill() } catch {}; return "FAILED timed out" }
+  $hit = Select-String -Path $log -Pattern '^RESULT: ([A-Z_]+.*)$' | Select-Object -Last 1
+  if ($hit) { return $hit.Matches[0].Groups[1].Value.Trim() } else { return "FAILED no result line" }
+}
+# Add, then a separate read-only Claude run checks the list. Not listed = add again. Up to 3 rounds, then fail.
+function Add-TestUser($email) {
+  if ($email -notmatch '^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,180}\.[a-z]{2,24}$') { throw "email failed the pattern check" }
+  for ($round = 1; $round -le 3; $round++) {
+    $add = Run-Chrome "testuser-template.txt" $email "add-$round"
+    Write-Host "  round $round add: $add"
+    if ($add -eq "NEEDS_CHAD") { return "NEEDS_CHAD" }
+    $chk = Run-Chrome "testuser-verify.txt" $email "verify-$round"
+    Write-Host "  round $round check: $chk"
+    if ($chk -eq "NEEDS_CHAD") { return "NEEDS_CHAD" }
+    if ($chk -eq "LISTED") { return "ADDED" }
+  }
+  return "FAILED not listed after 3 rounds"
+}
 $Busy = Join-Path $Home2 "listener.busy"; Set-Content $Busy $PID
 try {
 do {
   try {
-    $n = Relay @{ op = "next" }
+    $n = if ($TestsOnly) { @{} } else { Relay @{ op = "next" } }
     # -Once from the Miles Desk (2026-11-30): the relay store can lag up to a minute after APPROVE, so keep asking for 3 minutes.
-    $tries = 0; while ($Once -and -not $n.job -and -not $n.installer -and $tries -lt 12) { Start-Sleep -Seconds 15; $tries++; Write-Host "Waiting for the approved search to reach this PC ($tries)"; $n = Relay @{ op = "next" } }
+    $tries = 0; while ($Once -and -not $TestsOnly -and -not $n.job -and -not $n.installer -and $tries -lt 12) { Start-Sleep -Seconds 15; $tries++; Write-Host "Waiting for the approved search to reach this PC ($tries)"; $n = Relay @{ op = "next" } }
     if ($n.installer) {
       # Backdoor PUBLISH: run the fixed release script only. The note is a commit message, never a command.
       $say = { param($l) Write-Host $l; try { Relay @{ op = "inst-update"; lines = @($l) } | Out-Null } catch {} }
@@ -132,6 +159,15 @@ do {
       try { Run-Job $n.job } catch { Write-Host "FAILED: $($_.Exception.Message)"; try { Relay @{ op = "fail"; id = $n.job.id; error = $_.Exception.Message } | Out-Null } catch {} }
     }
   } catch { Write-Host "Relay not reachable: $($_.Exception.Message)" }
+  try {
+    $tn = Relay @{ op = "test-next" }
+    if ($tn.email) {
+      Write-Host "Adding test user $($tn.email)"
+      $r = Add-TestUser ([string]$tn.email)
+      Write-Host "Test user result: $r"
+      Relay @{ op = "test-done"; email = $tn.email; added = ($r -eq "ADDED") } | Out-Null
+    }
+  } catch { Write-Host "Test user step skipped: $($_.Exception.Message)" }
   if (-not $Once) { Start-Sleep -Seconds 60 }
 } while (-not $Once)
 } finally { Remove-Item $Busy -ErrorAction SilentlyContinue; Write-Host "Listener finished. You can close this window." }

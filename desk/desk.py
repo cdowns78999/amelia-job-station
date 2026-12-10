@@ -66,10 +66,11 @@ def busy():
     import time
     return os.path.exists(f) and time.time() - os.path.getmtime(f) < 50 * 60
 
-def run_listener():
+def run_listener(tests=False):
     if busy(): return "already running"
     # Its own window so Chad can watch the search. -Once: take the approved job, run it, stop.
-    RUN["proc"] = subprocess.Popen(["powershell", "-NoExit", "-ExecutionPolicy", "Bypass", "-File", LISTENER, "-Once", "-Hold"],
+    # -TestsOnly (2026-12-10): skip searches, add the approved test email in the Google console, stop.
+    RUN["proc"] = subprocess.Popen(["powershell", "-NoExit", "-ExecutionPolicy", "Bypass", "-File", LISTENER, "-Once", "-Hold"] + (["-TestsOnly"] if tests else []),
                                    cwd=os.path.dirname(LISTENER), creationflags=subprocess.CREATE_NEW_CONSOLE)
     return "started"
 
@@ -113,6 +114,14 @@ class H(BaseHTTPRequestHandler):
             if not picked: return self.send(200, {"ok": False, "error": "Pick at least one job to send down."})
             txt = "JOB SEARCH - %d verified live results\n\n" % len(picked) + "\n\n".join(picked) + "\n"
             return self.send(200, relay({"op": "done", "id": jid, "txt": txt}))
+        if self.path == "/api/tests":
+            return self.send(200, relay({"op": "pc-tests"}))
+        if self.path == "/api/test-decide":
+            email = str(d.get("email", ""))[:100].strip().lower()
+            if not re.match(r"^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,180}\.[a-z]{2,24}$", email): return self.send(400, {"ok": False, "error": "bad email"})
+            j = relay({"op": "pc-test-decide", "email": email, "approve": d.get("approve") is True})
+            if j.get("ok") and d.get("approve") is True: j["listener"] = run_listener(tests=True)
+            return self.send(200, j)
         if self.path == "/api/decide":
             jid = str(d.get("id", ""))[:40]
             j = relay({"op": "pc-decide", "id": jid, "approve": d.get("approve") is True})
