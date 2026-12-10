@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miles Desk</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#2a313c;--text:#e6edf3;--mute:#8b949e;--blue:#4c8dff;--green:#3fb950;--red:#f85149;--amber:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:22px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 18px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer}
+button:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+.go{background:var(--green);border-color:var(--green);color:#04130a;font-weight:600}.no{color:var(--red)}
+.pill{padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-size:13px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.tile.waiting{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.st{font-size:12px;letter-spacing:.08em;font-weight:700}.waiting .st{color:var(--blue)}.queued .st,.running .st{color:var(--amber)}.done .st{color:var(--green)}.failed .st,.denied .st{color:var(--red)}
+.mute{color:var(--mute)}.row{margin-top:10px;display:flex;gap:10px}.log{margin-top:8px;color:var(--mute);font-size:13px}
+.empty{color:var(--mute);text-align:center;padding:30px}
+</style></head><body><div class="wrap">
+<h1>Miles Desk</h1><p class="sub">Incoming searches. Approve one and your computer starts the search right away.</p>
+<div class="bar"><button id="ref">Refresh</button><span class="pill" id="lis">listener idle</span><span class="pill" id="at">not checked yet</span></div>
+<div id="msg" class="mute"></div><div id="list"></div>
+</div><script>
+"use strict";
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function api(p,b){return fetch(p,{method:"POST",headers:{"Content-Type":"application/json","X-Desk":"1"},body:JSON.stringify(b||{})}).then(function(r){return r.json();});}
+function ago(t){var m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago";}
+var timer=null;
+function paint(j){
+  var msg=document.getElementById("msg");msg.textContent=j.ok?"":(j.error||"Could not load.");
+  document.getElementById("at").textContent="checked "+new Date().toLocaleTimeString();
+  document.getElementById("lis").textContent="listener "+(j.listener||"idle");
+  var jobs=j.jobs||[];
+  document.getElementById("list").innerHTML=jobs.map(function(x){var r=x.req||{},where=r.mode==="remote"?"Remote boards":(r.cities||[]).join("; ")+" · "+r.miles+" miles";
+    return '<div class="tile '+esc(x.status)+'"><span class="st">'+esc(String(x.status).toUpperCase())+'</span> <span class="mute">'+esc(x.by)+" · "+ago(x.at)+"</span>"+
+      "<div>"+esc((r.lanes||[r.lane]).join(", ").toUpperCase())+" · "+esc((r.kinds||[]).join(", "))+'</div><div class="mute">'+esc(where)+" · up to "+esc(r.total)+" jobs</div>"+
+      (x.status==="waiting"?'<div class="row"><button class="go" data-ok="'+esc(x.id)+'">Approve and run</button><button class="no" data-no="'+esc(x.id)+'">Deny</button></div>':"")+
+      ((x.status==="running"||x.status==="queued")&&x.lines&&x.lines.length?'<div class="log">Now: '+esc(x.lines[x.lines.length-1])+"</div>":"")+
+      (x.count?'<div class="log" style="color:var(--green)">'+x.count+" jobs sent back</div>":"")+(x.error?'<div class="log">'+esc(x.error)+"</div>":"")+"</div>";}).join("")||'<div class="empty">Nothing incoming.</div>';
+  document.querySelectorAll("[data-ok],[data-no]").forEach(function(b){b.onclick=function(){
+    document.querySelectorAll("[data-ok],[data-no]").forEach(function(x){x.disabled=true;});var ok=b.hasAttribute("data-ok");
+    api("/api/decide",{id:b.getAttribute(ok?"data-ok":"data-no"),approve:ok}).then(function(r){if(!r.ok)msg.textContent=r.error||"That did not go through.";load();});};});
+  /* Only keep checking while something is approved or running, once a minute. Idle desk = no calls. */
+  clearTimeout(timer);if(jobs.some(function(x){return x.status==="queued"||x.status==="running";}))timer=setTimeout(load,60000);
+}
+function load(){api("/api/board").then(paint).catch(function(){paint({ok:false,error:"The desk engine is not running. Open Miles Desk from its shortcut."});});}
+document.getElementById("ref").onclick=load;load();
+</script></body></html>

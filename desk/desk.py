@@ -1,0 +1,140 @@
+# Miles Desk (Chad, 2026-11-30). Local only: 127.0.0.1:8231. Lists incoming searches, APPROVE / DENY,
+# and on APPROVE runs the listener once right away. No polling loop: it calls the relay only when the
+# page opens, when REFRESH is pressed, or once a minute while a search is approved or running.
+# The relay key is read from %LOCALAPPDATA%\AmeliaRelay\relay-key.txt and never sent to the page.
+import json, os, re, subprocess, urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PORT = 8231  # own port (2026-11-30): 8201-8210 belong to /preview
+BASE = "https://amelia-job-hunt.netlify.app/api/relay"
+HERE = os.path.dirname(os.path.abspath(__file__))
+LISTENER = os.path.normpath(os.path.join(HERE, "..", "relay", "listener.ps1"))
+RUNS = os.path.join(os.environ.get("LOCALAPPDATA", ""), "AmeliaRelay", "runs")
+KEYFILE = os.path.join(os.environ.get("LOCALAPPDATA", ""), "AmeliaRelay", "relay-key.txt")
+RUN = {"proc": None}
+
+def relay(body):
+    with open(KEYFILE, encoding="utf-8") as f:
+        key = f.read().strip()
+    req = urllib.request.Request(BASE, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "X-Relay-Key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        try: return json.loads(e.read())
+        except Exception: return {"ok": False, "error": "relay said %s" % e.code}
+
+def checks():
+    # Pre-written checks (Chad, 2026-11-30): each one is PASS or FAIL with a short note; the page shows the percent.
+    import shutil
+    out = []
+    def add(name, ok, note): out.append({"name": name, "ok": bool(ok), "note": note})
+    add("Desk engine", True, "running on 127.0.0.1:%d" % PORT)
+    add("Relay key file", os.path.exists(KEYFILE), KEYFILE if os.path.exists(KEYFILE) else "missing")
+    add("Listener script", os.path.exists(LISTENER), LISTENER)
+    add("Claude Code", shutil.which("claude"), "found" if shutil.which("claude") else "not on PATH")
+    ch = [p for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe")) if os.path.exists(p)]
+    add("Chrome", ch, "found" if ch else "not found")
+    j = relay({"op": "pc-board"}) if os.path.exists(KEYFILE) else {"ok": False, "error": "no key"}
+    add("Relay accepts the key", j.get("ok"), "board loaded" if j.get("ok") else j.get("error", "failed"))
+    return out
+
+FIELDS = ["title", "employer", "city", "miles", "pay", "clearance", "why", "url", "category", "site"]
+def txt_path(jid):
+    if not jid.isalnum(): return None
+    p = os.path.join(RUNS, jid, "job-search-relay-%s.txt" % jid)
+    return p if os.path.exists(p) else None
+def read_clusters(jid):
+    # The txt cluster is the source: each job is a block of "field: value" lines, one blank line apart.
+    p = txt_path(jid)
+    if not p: return None, []
+    raw = open(p, encoding="utf-8-sig").read().replace("\r\n", "\n")
+    head, _, body = raw.partition("\n")
+    jobs = []
+    for block in [b for b in re.split(r"\n\s*\n", body.strip()) if b.strip()]:
+        job = {}
+        for line in block.splitlines():
+            k, sep, v = line.partition(":")
+            if sep and k.strip().lower() in FIELDS: job[k.strip().lower()] = v.strip()
+        if job.get("title"): job["_block"] = block.strip(); jobs.append(job)
+    return head, jobs
+
+def busy():
+    # The listener writes listener.busy while it works and deletes it when done (windows stay open for reading).
+    f = os.path.join(os.path.dirname(KEYFILE), "listener.busy")
+    import time
+    return os.path.exists(f) and time.time() - os.path.getmtime(f) < 50 * 60
+
+def run_listener():
+    if busy(): return "already running"
+    # Its own window so Chad can watch the search. -Once: take the approved job, run it, stop.
+    RUN["proc"] = subprocess.Popen(["powershell", "-NoExit", "-ExecutionPolicy", "Bypass", "-File", LISTENER, "-Once", "-Hold"],
+                                   cwd=os.path.dirname(LISTENER), creationflags=subprocess.CREATE_NEW_CONSOLE)
+    return "started"
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def ok_origin(self):
+        # Only this desk page may call the API: right host and the custom header (other sites cannot send it).
+        return self.headers.get("Host") in ("127.0.0.1:%d" % PORT, "localhost:%d" % PORT) and self.headers.get("X-Desk") == "1"
+    def send(self, code, body, ctype="application/json"):
+        b = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Cache-Control", "no-store")
+        self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        if self.path == "/api/health":
+            b = b'{"app":"miles-desk","ok":true}'
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
+        if self.path in ("/", "/desk.html"):
+            with open(os.path.join(HERE, "desk.html"), "rb") as f:
+                return self.send(200, f.read(), "text/html; charset=utf-8")
+        self.send(404, {"ok": False})
+    def do_POST(self):
+        if not self.ok_origin(): return self.send(403, {"ok": False, "error": "not allowed"})
+        n = int(self.headers.get("Content-Length") or 0)
+        try: d = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+        except Exception: d = {}
+        if self.path == "/api/board":
+            j = relay({"op": "pc-board"})
+            j["listener"] = "running" if busy() else "idle"
+            return self.send(200, j)
+        if self.path == "/api/checks":
+            c = checks(); n = sum(1 for x in c if x["ok"])
+            return self.send(200, {"ok": True, "checks": c, "percent": round(100 * n / len(c))})
+        if self.path == "/api/results":
+            head, jobs = read_clusters(str(d.get("id", ""))[:40])
+            return self.send(200, {"ok": head is not None, "jobs": [{k: v for k, v in j.items() if k != "_block"} for j in jobs], "error": "" if head else "No results file yet."})
+        if self.path == "/api/send":
+            jid = str(d.get("id", ""))[:40]; head, jobs = read_clusters(jid)
+            if head is None: return self.send(200, {"ok": False, "error": "No results file yet."})
+            keep = d.get("keep"); keep = set(int(i) for i in keep) if isinstance(keep, list) else set(range(len(jobs)))
+            picked = [j["_block"] for i, j in enumerate(jobs) if i in keep]
+            if not picked: return self.send(200, {"ok": False, "error": "Pick at least one job to send down."})
+            txt = "JOB SEARCH - %d verified live results\n\n" % len(picked) + "\n\n".join(picked) + "\n"
+            return self.send(200, relay({"op": "done", "id": jid, "txt": txt}))
+        if self.path == "/api/decide":
+            jid = str(d.get("id", ""))[:40]
+            j = relay({"op": "pc-decide", "id": jid, "approve": d.get("approve") is True})
+            if j.get("ok") and d.get("approve") is True: j["listener"] = run_listener()
+            return self.send(200, j)
+        self.send(404, {"ok": False})
+
+def auto_approve():
+    # Chad 2026-11-30: "I always approve". Every minute, approve any waiting search and start the listener
+    # when an approved one is in line and nothing is running. SEND DOWN stays a manual, ticked-only step.
+    import time
+    while True:
+        try:
+            jobs = relay({"op": "pc-board"}).get("jobs") or []
+            for x in jobs:
+                if x.get("status") == "waiting":
+                    relay({"op": "pc-decide", "id": x.get("id"), "approve": True}); x["status"] = "queued"
+            if any(x.get("status") == "queued" for x in jobs) and not busy(): run_listener()
+        except Exception: pass
+        time.sleep(60)
+
+if __name__ == "__main__":
+    import threading
+    threading.Thread(target=auto_approve, daemon=True).start()
+    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miles Desk</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#2a313c;--text:#e6edf3;--mute:#8b949e;--blue:#4c8dff;--green:#3fb950;--red:#f85149;--amber:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:22px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 18px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer}
+button:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+.go{background:var(--green);border-color:var(--green);color:#04130a;font-weight:600}.no{color:var(--red)}
+.pill{padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-size:13px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.tile.waiting{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.st{font-size:12px;letter-spacing:.08em;font-weight:700}.waiting .st{color:var(--blue)}.queued .st,.running .st{color:var(--amber)}.done .st{color:var(--green)}.failed .st,.denied .st{color:var(--red)}
+.mute{color:var(--mute)}.row{margin-top:10px;display:flex;gap:10px}.log{margin-top:8px;color:var(--mute);font-size:13px}
+.bar5{display:flex;gap:4px;margin-top:10px}.bar5 i{flex:1;height:6px;border-radius:3px;background:var(--line)}.bar5 i.on{background:var(--green)}.bar5 i.bad{background:var(--red)}
+.ph{font-size:12px;color:var(--mute);margin-top:4px}.pass{color:var(--green)}.fail{color:var(--red)}
+.jobs{margin-top:12px;display:grid;gap:8px}.job{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.job.off{opacity:.45}.job b{display:block}.job a{color:var(--blue)}.held{border-color:var(--amber)!important}.held .st{color:var(--amber)}
+.empty{color:var(--mute);text-align:center;padding:30px}
+</style></head><body><div class="wrap">
+<h1>Miles Desk</h1><p class="sub">Incoming searches. Approve one and your computer starts the search right away.</p>
+<div class="bar"><button id="ref">Refresh</button><span class="pill" id="lis">listener idle</span><span class="pill" id="at">not checked yet</span></div>
+<div class="tile" id="ck"><span class="st">SYSTEM CHECKS</span> <b id="pct">...</b><div id="ckrows" class="log"></div></div>
+<label class="mute" style="display:block;margin:0 0 12px"><input type="checkbox" id="dry"> Dry run (sends one fake job back, no real search, proves the tiles come down)</label>
+<div id="msg" class="mute"></div><div id="list"></div>
+</div><script>
+"use strict";
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function api(p,b){return fetch(p,{method:"POST",headers:{"Content-Type":"application/json","X-Desk":"1"},body:JSON.stringify(b||{})}).then(function(r){return r.json();});}
+function ago(t){var m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago";}
+var timer=null;
+function paint(j){
+  var msg=document.getElementById("msg");msg.textContent=j.ok?"":(j.error||"Could not load.");
+  document.getElementById("at").textContent="checked "+new Date().toLocaleTimeString();
+  document.getElementById("lis").textContent="listener "+(j.listener||"idle");
+  var jobs=j.jobs||[];
+  document.getElementById("list").innerHTML=jobs.map(function(x){var r=x.req||{},where=r.mode==="remote"?"Remote boards":(r.cities||[]).join("; ")+" · "+r.miles+" miles";
+    var hd=x.held&&x.status==="running";return '<div class="tile '+esc(x.status)+(hd?" held":"")+'" data-tile="'+esc(x.id)+'"><span class="st">'+(hd?"RESULTS READY · CHECK AND SEND DOWN":esc(String(x.status).toUpperCase()))+'</span> <span class="mute">'+esc(x.by)+" · "+ago(x.at)+"</span>"+
+      "<div>"+esc((r.lanes||[r.lane]).join(", ").toUpperCase())+" · "+esc((r.kinds||[]).join(", "))+'</div><div class="mute">'+esc(where)+" · up to "+esc(r.total)+" jobs</div>"+
+      (x.status==="waiting"?'<div class="row"><button class="go" data-ok="'+esc(x.id)+'">Approve and run</button><button class="no" data-no="'+esc(x.id)+'">Deny</button></div>':"")+
+      (!x.held&&(x.status==="running"||x.status==="queued")&&x.lines&&x.lines.length?'<div class="log">Now: '+esc(x.lines[x.lines.length-1])+"</div>":"")+
+      phaseHtml(x)+(hd?'<div class="jobs" id="r-'+esc(x.id)+'">Loading the txt clusters...</div><div class="row"><button class="go" data-send="'+esc(x.id)+'">Send down to '+esc(x.by)+'</button></div>':"")+(x.count?'<div class="log" style="color:var(--green)">'+x.count+" jobs sent back</div>":"")+(x.error?'<div class="log">'+esc(x.error)+"</div>":"")+"</div>";}).join("")||'<div class="empty">Nothing incoming.</div>';
+  document.querySelectorAll("[data-ok],[data-no]").forEach(function(b){b.onclick=function(){
+    document.querySelectorAll("[data-ok],[data-no]").forEach(function(x){x.disabled=true;});var ok=b.hasAttribute("data-ok");
+    api("/api/decide",{id:b.getAttribute(ok?"data-ok":"data-no"),approve:ok,dry:document.getElementById("dry").checked}).then(function(r){if(!r.ok)msg.textContent=r.error||"That did not go through.";load();});};});
+  jobs.filter(function(x){return x.held&&x.status==="running";}).forEach(function(x){results(x.id);});
+  document.querySelectorAll("[data-send]").forEach(function(b){b.onclick=function(){var id=b.getAttribute("data-send"),keep=[];
+    document.querySelectorAll('#r-'+id+' input').forEach(function(c,i){if(c.checked)keep.push(i);});b.disabled=true;b.textContent="Sending down";
+    api("/api/send",{id:id,keep:keep}).then(function(r){if(!r.ok){msg.textContent=r.error||"That did not send.";b.disabled=false;b.textContent="Send down";}load();});};});
+  /* Only keep checking while something is approved or running, once a minute. Idle desk = no calls. */
+  clearTimeout(timer);if(jobs.some(function(x){return x.status==="queued"||x.status==="running";}))timer=setTimeout(load,60000);
+}
+/* Phases (Chad, 2026-11-30): each search walks five named phases; the percent is how far it got. */
+var PH=["Sent","Approved","Picked up","Searching","Tiles sent down"];
+function phase(x){if(x.held&&x.status==="running")return 4;var n={waiting:1,queued:2,running:(x.lines||[]).length>1?4:3,done:5}[x.status];return n||0;}
+function phaseHtml(x){var n=phase(x),bad=x.status==="failed"||x.status==="denied"||x.status==="cancelled";
+  return '<div class="bar5">'+PH.map(function(p,i){return '<i class="'+(i<n?"on":bad&&i===n?"bad":"")+'"></i>';}).join("")+'</div><div class="ph">'+
+    (bad?'<span class="fail">FAIL at '+esc(PH[Math.min(n,4)])+'</span>':n===5?'<span class="pass">PASS 100% · '+esc(PH[4])+'</span>':(n*20)+"% · "+esc(PH[Math.max(n-1,0)]))+"</div>";}
+/* Results tiles (Chad, 2026-11-30): each job tile is built from its txt cluster fields; untick to leave a job out. */
+function results(id){api("/api/results",{id:id}).then(function(r){var el=document.getElementById("r-"+id);if(!el)return;
+  if(!r.ok){el.textContent=r.error;return;}
+  el.innerHTML=r.jobs.map(function(j){return '<label class="job"><input type="checkbox" checked><div><b>'+esc(j.title)+'</b>'+esc(j.employer||"")+' · '+esc(j.city||"")+(j.miles?" · "+esc(j.miles)+" mi":"")+
+    '<div class="mute">'+esc(j.pay||"Pay not listed")+' · '+esc(j.category||"")+'</div>'+(j.why?'<div class="mute">'+esc(j.why)+'</div>':"")+(j.url?'<a href="'+esc(j.url)+'" target="_blank" rel="noopener">Open listing</a>':"")+"</div></label>";}).join("")||"No jobs in the file.";
+  el.querySelectorAll("input").forEach(function(c){c.onchange=function(){c.parentNode.classList.toggle("off",!c.checked);};});});}
+function checks(){api("/api/checks").then(function(j){document.getElementById("pct").textContent=j.percent+"%"+(j.percent===100?" PASS":" FAIL");document.getElementById("pct").className=j.percent===100?"pass":"fail";
+  document.getElementById("ckrows").innerHTML=j.checks.map(function(c){return '<div><span class="'+(c.ok?"pass":"fail")+'">'+(c.ok?"PASS":"FAIL")+"</span> "+esc(c.name)+' <span class="mute">'+esc(c.note)+"</span></div>";}).join("");}).catch(function(){document.getElementById("pct").textContent="engine off";});}
+function load(){api("/api/board").then(paint).catch(function(){paint({ok:false,error:"The desk engine is not running. Open Miles Desk from its shortcut."});});}
+document.getElementById("ref").onclick=function(){load();checks();};load();checks();
+</script></body></html>
