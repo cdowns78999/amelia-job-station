@@ -10,6 +10,9 @@ $Home2 = Join-Path $env:LOCALAPPDATA "AmeliaRelay"
 $Runs = Join-Path $Home2 "runs"
 New-Item -ItemType Directory -Force -Path $Runs | Out-Null
 $KeyFile = Join-Path $Home2 "relay-key.txt"
+# Relay host switch (2026-12-10): relay-base.txt holds the host (for example the Vercel address); else -Base.
+$BaseFile = Join-Path $Home2 "relay-base.txt"
+if (-not $PSBoundParameters.ContainsKey('Base') -and (Test-Path $BaseFile)) { $b = (Get-Content $BaseFile -Raw).Trim().TrimEnd('/'); if ($b -match '^https://[a-z0-9.-]+$') { $Base = $b } }
 if (-not (Test-Path $KeyFile)) { Write-Host "No relay key at $KeyFile. Stopping."; exit 1 }
 $Key = (Get-Content $KeyFile -Raw).Trim()
 $CfgFile = Join-Path $Home2 "claude-config-dir.txt"
@@ -128,6 +131,7 @@ function Run-Chrome($template, $email, $tag) {
 function Add-TestUser($email) {
   if ($email -notmatch '^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,180}\.[a-z]{2,24}$') { throw "email failed the pattern check" }
   for ($round = 1; $round -le 3; $round++) {
+    $script:TestRounds = $round
     $add = Run-Chrome "testuser-template.txt" $email "add-$round"
     Write-Host "  round $round add: $add"
     if ($add -eq "NEEDS_CHAD") { return "NEEDS_CHAD" }
@@ -165,7 +169,13 @@ do {
       Write-Host "Adding test user $($tn.email)"
       $r = Add-TestUser ([string]$tn.email)
       Write-Host "Test user result: $r"
-      Relay @{ op = "test-done"; email = $tn.email; added = ($r -eq "ADDED") } | Out-Null
+      # AFTER checks (2026-12-10): send the verify word and rounds; the relay only accepts "added" with LISTED.
+      $verify = if ($r -eq "ADDED") { "LISTED" } else { "" }
+      $done = Relay @{ op = "test-done"; email = $tn.email; added = ($r -eq "ADDED"); verify = $verify; rounds = $script:TestRounds; note = ([string]$r).Substring(0, [Math]::Min(100, ([string]$r).Length)) }
+      $st = Relay @{ op = "test-status"; email = $tn.email }
+      $line = "{0}`t{1}`t{2}`trounds {3}`trelay {4}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $tn.email, $r, $script:TestRounds, $st.state
+      Add-Content -Path (Join-Path $Home2 "test-log.txt") -Value $line
+      if ($r -eq "ADDED" -and $st.state -eq "added") { Write-Host "PASS relay shows added" -ForegroundColor Green } else { Write-Host "FAIL relay shows $($st.state)" -ForegroundColor Red }
     }
   } catch { Write-Host "Test user step skipped: $($_.Exception.Message)" }
   if (-not $Once) { Start-Sleep -Seconds 60 }

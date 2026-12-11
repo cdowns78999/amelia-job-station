@@ -6,17 +6,24 @@ import json, os, re, subprocess, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 8231  # own port (2026-11-30): 8201-8210 belong to /preview
-BASE = "https://amelia-job-hunt.netlify.app/api/relay"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LISTENER = os.path.normpath(os.path.join(HERE, "..", "relay", "listener.ps1"))
 RUNS = os.path.join(os.environ.get("LOCALAPPDATA", ""), "AmeliaRelay", "runs")
 KEYFILE = os.path.join(os.environ.get("LOCALAPPDATA", ""), "AmeliaRelay", "relay-key.txt")
 RUN = {"proc": None}
+# Relay host switch (2026-12-10): relay-base.txt next to the key holds the host (for example the Vercel address).
+def base():
+    f = os.path.join(os.path.dirname(KEYFILE), "relay-base.txt")
+    try:
+        h = open(f, encoding="utf-8").read().strip().rstrip("/")
+        if re.match(r"^https://[a-z0-9.-]+$", h): return h + "/api/relay"
+    except Exception: pass
+    return "https://amelia-job-hunt.netlify.app/api/relay"
 
 def relay(body):
     with open(KEYFILE, encoding="utf-8") as f:
         key = f.read().strip()
-    req = urllib.request.Request(BASE, data=json.dumps(body).encode(), method="POST",
+    req = urllib.request.Request(base(), data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "X-Relay-Key": key})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -38,7 +45,14 @@ def checks():
     add("Chrome", ch, "found" if ch else "not found")
     j = relay({"op": "pc-board"}) if os.path.exists(KEYFILE) else {"ok": False, "error": "no key"}
     add("Relay accepts the key", j.get("ok"), "board loaded" if j.get("ok") else j.get("error", "failed"))
+    t = relay({"op": "test-status", "email": "check@example.com"})
+    add("Relay answers test-status", t.get("ok"), base().split("/api/")[0] if t.get("ok") else t.get("error", "failed"))
     return out
+
+def preflight():
+    # BEFORE gate (2026-12-10): every check must pass before an email approval starts Claude in Chrome.
+    out = checks()
+    return out, [c for c in out if not c["ok"]]
 
 FIELDS = ["title", "employer", "city", "miles", "pay", "clearance", "why", "url", "category", "site"]
 def txt_path(jid):
@@ -114,11 +128,18 @@ class H(BaseHTTPRequestHandler):
             if not picked: return self.send(200, {"ok": False, "error": "Pick at least one job to send down."})
             txt = "JOB SEARCH - %d verified live results\n\n" % len(picked) + "\n\n".join(picked) + "\n"
             return self.send(200, relay({"op": "done", "id": jid, "txt": txt}))
+        if self.path == "/api/preflight":
+            out, bad = preflight()
+            return self.send(200, {"ok": not bad, "checks": out})
         if self.path == "/api/tests":
             return self.send(200, relay({"op": "pc-tests"}))
         if self.path == "/api/test-decide":
             email = str(d.get("email", ""))[:100].strip().lower()
             if not re.match(r"^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,180}\.[a-z]{2,24}$", email): return self.send(400, {"ok": False, "error": "bad email"})
+            if d.get("approve") is True:
+                if busy(): return self.send(200, {"ok": False, "error": "a run is already going", "failed": []})
+                out, bad = preflight()
+                if bad: return self.send(200, {"ok": False, "error": "preflight failed", "failed": [c["name"] + ": " + c["note"] for c in bad]})
             j = relay({"op": "pc-test-decide", "email": email, "approve": d.get("approve") is True})
             if j.get("ok") and d.get("approve") is True: j["listener"] = run_listener(tests=True)
             return self.send(200, j)
