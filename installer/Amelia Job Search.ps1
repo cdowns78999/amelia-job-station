@@ -191,8 +191,11 @@ try {
   $checks += Chk "Widget installed" (Test-Path $Widget) $Widget
   $gh = $null; try { $gh = Invoke-RestMethod -Uri "$Repo/version.json" -TimeoutSec 5 } catch {}
   $checks += Chk "GitHub update channel" ($null -ne $gh) $(if ($gh) { "latest widget $($gh.widget)" } else { "could not reach the repo" })
-  $app = $false; try { $r = Invoke-WebRequest -Uri "https://amelia-job-hunt.netlify.app/api/relay" -Method Options -TimeoutSec 8 -UseBasicParsing; $app = ($r.StatusCode -eq 204) } catch {}
-  $checks += Chk "Amelia Job Search app (Netlify)" $app $(if ($app) { "relay answering" } else { "relay not answering yet" })
+  # AJS_HOST: LIVE = Netlify. AT CUTOVER set to https://amelia-job-hunt-vercel.vercel.app (relay-base.txt next to the key overrides it).
+  $AjsHost = "https://amelia-job-hunt.netlify.app"
+  try { $rb = (Get-Content (Join-Path $env:LOCALAPPDATA "AmeliaRelay\relay-base.txt") -Raw -ErrorAction Stop).Trim().TrimEnd('/'); if ($rb -match '^https://[a-z0-9.-]+$') { $AjsHost = $rb } } catch {}
+  $app = $false; try { $r = Invoke-WebRequest -Uri "$AjsHost/api/relay" -Method Options -TimeoutSec 8 -UseBasicParsing; $app = ($r.StatusCode -eq 204) } catch {}
+  $checks += Chk "Amelia Job Search app ($($AjsHost -replace '^https://',''))" $app $(if ($app) { "relay answering" } else { "relay not answering yet" })
   $gsi = $false; try { $g = Invoke-WebRequest -Uri "https://accounts.google.com/gsi/client" -TimeoutSec 8 -UseBasicParsing; $gsi = ($g.StatusCode -eq 200) } catch {}
   $checks += Chk "Google sign-in reachable" $gsi "used to pair on the app"
   $checks += Chk "Chrome installed" ([bool]$chromePath) $(if ($chromePath) { $chromePath } else { "install Google Chrome" })

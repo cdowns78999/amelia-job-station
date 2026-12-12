@@ -1089,8 +1089,11 @@ var BOARDS=[["weworkremotely","We Work Remotely"],["remoteco","Remote.co"],["rem
 var KINDS=["Municipality","Hospitality","Banking","Retail","Grocery store","Healthcare","Office and admin","Customer service","Education","Warehouse","Construction"];
 var TOTALS=[2,4,6,8,10];
 var KEY="ameliaJobStation.v1";
-var API="https://amelia-job-hunt.netlify.app/api/relay";
-var PAIR_URL="https://amelia-job-hunt.netlify.app";
+var AJS_HOST="https://amelia-job-hunt.netlify.app"; /* LIVE host. AT CUTOVER (Chad says go): change this ONE string to "https://amelia-job-hunt-vercel.vercel.app" and bump version.json widget. Test without editing: open the widget with ?host=https://amelia-job-hunt-vercel.vercel.app (override only accepts amelia-job-hunt*.netlify.app or .vercel.app). */
+try{var hq=(location.search.match(/[?&]host=([^&]+)/)||[])[1];if(hq){hq=decodeURIComponent(hq).replace(/\/$/,"");if(/^https:\/\/amelia-job-hunt[a-z0-9-]*\.(netlify|vercel)\.app$/.test(hq))AJS_HOST=hq;}}catch(e){}
+try{var ue=document.querySelector(".urlname");if(ue){var hn=AJS_HOST.replace("https://","");ue.textContent=hn;ue.title=hn;}}catch(e){}
+var API=AJS_HOST+"/api/relay";
+var PAIR_URL=AJS_HOST;
 var THREE_URL="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 var ACTIVE={waiting:1,queued:1,running:1};
 
@@ -1757,7 +1760,7 @@ function paintChecks(){
 function runLive(){
   LIVE={relay:null,relayNote:"checking",paired:null,pairNote:"checking",pc:null,pcNote:"checking"};paintChecks();
   fetch(API,{method:"OPTIONS"}).then(function(r){LIVE.relay=r.status===204;LIVE.relayNote=LIVE.relay?"answering":"not answering (status "+r.status+")";})
-    .catch(function(){LIVE.relay=false;LIVE.relayNote="could not reach amelia-job-hunt.netlify.app";})
+    .catch(function(){LIVE.relay=false;LIVE.relayNote="could not reach "+AJS_HOST.replace("https://","");})
     .then(function(){return call("pair-check");})
     .then(function(j){LIVE.paired=!!(j&&j.paired);LIVE.pairNote=LIVE.paired?"paired to "+j.email:"open Job search and pair with the AJS- code";if(LIVE.paired)S.paired=j.email;return LIVE.paired?call("w-status",{}):null;})
     .then(function(j){if(j&&j.ok){LIVE.pc=!!j.pcAwake;LIVE.pcNote=LIVE.pc?"ready to run searches":"asleep: searches wait in line until it wakes";}else{LIVE.pc=null;LIVE.pcNote="checked after pairing";}})
@@ -1861,7 +1864,7 @@ var WIDGET_VERSION="0.4.37";
 var mine=(/[?&]v=([0-9.]{1,12})/.exec(location.search)||[])[1]||WIDGET_VERSION;
 $("ver").textContent="v"+mine;
 /* opened by a launcher older than 1.1.0 (no &l=): ask once to get the self-updating launcher */
-if(/[?&]v=/.test(location.search)&&!/[?&]l=/.test(location.search)&&!S.oldLauncherSeen)setTimeout(function(){var b=document.createElement("div");b.id="lbanner";b.innerHTML='<span>A faster launcher that updates itself is ready. Download the setup once more and run it.</span><a class="flink" href="https://amelia-job-hunt.netlify.app/download/Amelia-Job-Search-Setup.zip" target="_blank" rel="noopener">Get the new setup</a><button class="tiny" id="lbx">Later</button>';document.body.appendChild(b);setTimeout(function(){b.classList.add("on");},50);$("lbx").onclick=function(){S.oldLauncherSeen=1;save();b.classList.remove("on");};},2500);
+if(/[?&]v=/.test(location.search)&&!/[?&]l=/.test(location.search)&&!S.oldLauncherSeen)setTimeout(function(){var b=document.createElement("div");b.id="lbanner";b.innerHTML='<span>A faster launcher that updates itself is ready. Download the setup once more and run it.</span><a class="flink" href="'+AJS_HOST+'/download/Amelia-Job-Search-Setup.zip" target="_blank" rel="noopener">Get the new setup</a><button class="tiny" id="lbx">Later</button>';document.body.appendChild(b);setTimeout(function(){b.classList.add("on");},50);$("lbx").onclick=function(){S.oldLauncherSeen=1;save();b.classList.remove("on");};},2500);
 function newer(a,b){a=a.split(".").map(Number);b=b.split(".").map(Number);for(var i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)>(b[i]||0);}return false;}
 fetch("https://raw.githubusercontent.com/cdowns78999/amelia-job-station/main/version.json",{cache:"no-store"}).then(function(r){return r.json();})
   .then(function(j){$("upd").textContent=newer(String(j.widget||"0"),mine)?"update available, reopen to install":"up to date";}).catch(function(){$("upd").textContent="offline";});

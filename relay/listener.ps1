@@ -11,6 +11,7 @@ $Runs = Join-Path $Home2 "runs"
 New-Item -ItemType Directory -Force -Path $Runs | Out-Null
 $KeyFile = Join-Path $Home2 "relay-key.txt"
 # Relay host switch (2026-12-10): relay-base.txt holds the host (for example the Vercel address); else -Base.
+# LIVE default = Netlify (param above). AT CUTOVER: write https://amelia-job-hunt-vercel.vercel.app into relay-base.txt (no code edit), or change the -Base default.
 $BaseFile = Join-Path $Home2 "relay-base.txt"
 if (-not $PSBoundParameters.ContainsKey('Base') -and (Test-Path $BaseFile)) { $b = (Get-Content $BaseFile -Raw).Trim().TrimEnd('/'); if ($b -match '^https://[a-z0-9.-]+$') { $Base = $b } }
 if (-not (Test-Path $KeyFile)) { Write-Host "No relay key at $KeyFile. Stopping."; exit 1 }

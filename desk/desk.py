@@ -2,7 +2,7 @@
 # and on APPROVE runs the listener once right away. No polling loop: it calls the relay only when the
 # page opens, when REFRESH is pressed, or once a minute while a search is approved or running.
 # The relay key is read from %LOCALAPPDATA%\AmeliaRelay\relay-key.txt and never sent to the page.
-import json, os, re, subprocess, urllib.request
+import json, os, re, subprocess, time, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 8231  # own port (2026-11-30): 8201-8210 belong to /preview
@@ -12,23 +12,56 @@ RUNS = os.path.join(os.environ.get("LOCALAPPDATA", ""), "AmeliaRelay", "runs")
 KEYFILE = os.path.join(os.environ.get("LOCALAPPDATA", ""), "AmeliaRelay", "relay-key.txt")
 RUN = {"proc": None}
 # Relay host switch (2026-12-10): relay-base.txt next to the key holds the host (for example the Vercel address).
+# AJS_HOST is the default when relay-base.txt is absent. LIVE = Netlify.
+# AT CUTOVER: set to "https://amelia-job-hunt-vercel.vercel.app" (or just write that into relay-base.txt).
+AJS_HOST = "https://amelia-job-hunt.netlify.app"
 def base():
     f = os.path.join(os.path.dirname(KEYFILE), "relay-base.txt")
     try:
         h = open(f, encoding="utf-8").read().strip().rstrip("/")
         if re.match(r"^https://[a-z0-9.-]+$", h): return h + "/api/relay"
     except Exception: pass
-    return "https://amelia-job-hunt.netlify.app/api/relay"
+    return AJS_HOST + "/api/relay"
 
-def relay(body):
+VERCEL_BASE = "https://amelia-job-hunt-vercel.vercel.app/api/relay"  # preview twin of the cloud app (2026-12-11)
+SKILL = os.path.join(os.path.expanduser("~"), ".claude", "skills", "amelia-job-hunt", "SKILL.md")
+
+LIMIT_FILE = os.path.join(os.path.dirname(KEYFILE), "limit-warn.json")
+LIMIT_HDR = re.compile(r"DEPLOYMENT_DISABLED|DEPLOYMENT_PAUSED|FUNCTION_THROTTLED|RESOURCE_PAUSED|DEPLOYMENT_BLOCKED|USAGE", re.I)
+
+def limit_get():
+    try:
+        with open(LIMIT_FILE, encoding="utf-8") as f: return json.load(f)
+    except Exception: return None
+
+def limit_trip(source, status, host):
+    # Hosting limit warning (2026-12-11): notify only, pinned until Miles clears it. Never switches hosting.
+    if limit_get(): return
+    try:
+        with open(LIMIT_FILE, "w", encoding="utf-8") as f:
+            json.dump({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "source": source, "status": status, "host": host}, f)
+    except Exception: pass
+
+def limit_clear():
+    try: os.remove(LIMIT_FILE)
+    except Exception: pass
+
+def relay(body, url=None):
     with open(KEYFILE, encoding="utf-8") as f:
         key = f.read().strip()
-    req = urllib.request.Request(base(), data=json.dumps(body).encode(), method="POST",
+    target = url or base()
+    req = urllib.request.Request(target, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "X-Relay-Key": key})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
+        h = e.headers.get("x-ajs-limit") or ""
+        v = e.headers.get("x-vercel-error") or e.headers.get("x-vercel-mitigated") or ""
+        host = target.split("/api/")[0].replace("https://", "")
+        if "netlify" not in host:  # Netlify is the old host: only Vercel or Upstash trips the card
+            if h: limit_trip(h, e.code, host)
+            elif e.code == 402 or (e.code in (429, 503) and LIMIT_HDR.search(v)): limit_trip("vercel", e.code, host)
         try: return json.loads(e.read())
         except Exception: return {"ok": False, "error": "relay said %s" % e.code}
 
@@ -47,6 +80,15 @@ def checks():
     add("Relay accepts the key", j.get("ok"), "board loaded" if j.get("ok") else j.get("error", "failed"))
     t = relay({"op": "test-status", "email": "check@example.com"})
     add("Relay answers test-status", t.get("ok"), base().split("/api/")[0] if t.get("ok") else t.get("error", "failed"))
+    # Cloud app and skill links (2026-12-11): the Desk reports which cloud it talks to, proves the Vercel twin answers with the same key, and finds the skill.
+    live = base().split("/api/")[0].replace("https://", "")
+    add("Cloud app in use", True, live + (" (Netlify)" if "netlify" in live else " (Vercel)"))
+    try:
+        v = relay({"op": "pc-board"}, VERCEL_BASE) if os.path.exists(KEYFILE) else {"ok": False, "error": "no key"}
+    except Exception as e:
+        v = {"ok": False, "error": str(e)[:60]}
+    add("Vercel preview answers the key", v.get("ok"), "amelia-job-hunt-vercel.vercel.app" if v.get("ok") else v.get("error", "failed"))
+    add("Amelia skill found", os.path.exists(SKILL), "/amelia-job-hunt" if os.path.exists(SKILL) else SKILL)
     return out
 
 def preflight():
@@ -114,6 +156,12 @@ class H(BaseHTTPRequestHandler):
             j = relay({"op": "pc-board"})
             j["listener"] = "running" if busy() else "idle"
             return self.send(200, j)
+        if self.path == "/api/limit":
+            return self.send(200, {"ok": True, "warn": limit_get()})
+        if self.path == "/api/limit-clear":
+            limit_clear(); return self.send(200, {"ok": True})
+        if self.path == "/api/limit-test":  # preview only, nothing saved
+            return self.send(200, {"ok": True, "warn": {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "source": "vercel", "status": 402, "host": "test", "test": True}})
         if self.path == "/api/checks":
             c = checks(); n = sum(1 for x in c if x["ok"])
             return self.send(200, {"ok": True, "checks": c, "percent": round(100 * n / len(c))})
@@ -166,5 +214,7 @@ def auto_approve():
 
 if __name__ == "__main__":
     import threading
-    threading.Thread(target=auto_approve, daemon=True).start()
+    # 2026-12-11: auto-approve is OFF unless AMELIA_AUTO_APPROVE=1 (searches run only after Chad presses GO).
+    if os.environ.get("AMELIA_AUTO_APPROVE") == "1":
+        threading.Thread(target=auto_approve, daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
